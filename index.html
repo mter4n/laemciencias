@@ -1,0 +1,3012 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="theme-color" content="#1f7a3a">
+<title>Ciencias Experimentales — Versión de Práctica</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  :root {
+    --bio: #1f7a3a;
+    --bio-soft: #e8f3ec;
+    --bio-border: #c5e0cf;
+    --geo: #1e5fa8;
+    --geo-soft: #e6eef9;
+    --geo-border: #c2d5ee;
+    --qui: #a8324a;
+    --qui-soft: #fbeaee;
+    --qui-border: #ecc7cf;
+    --fis: #6a3a99;
+    --fis-soft: #f0e8f8;
+    --fis-border: #d6c5e6;
+    --bg: #f6f7f8;
+    --card: #ffffff;
+    --text: #1a1a1a;
+    --muted: #5c6470;
+    --line: #e6e8ec;
+    --correct: #157f3a;
+    --correct-bg: #e0f3e6;
+    --wrong: #b0182a;
+    --wrong-bg: #fbe5e8;
+    --hint: #fff8e1;
+    --hint-border: #f3d36b;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+  }
+  header.top {
+    position: sticky;
+    top: 0;
+    background: linear-gradient(135deg, #1f7a3a 0%, #1e5fa8 100%);
+    color: white;
+    padding: 14px 16px;
+    z-index: 100;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    transition: background 0.4s;
+  }
+  header.top.bio-mode { background: linear-gradient(135deg, #1f7a3a 0%, #2ea14d 100%); }
+  header.top.geo-mode { background: linear-gradient(135deg, #1e5fa8 0%, #3a86d8 100%); }
+  header.top.qui-mode { background: linear-gradient(135deg, #a8324a 0%, #d04d6a 100%); }
+  header.top.fis-mode { background: linear-gradient(135deg, #6a3a99 0%, #9163c2 100%); }
+  header.top h1 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+  }
+  header.top p {
+    margin: 2px 0 0;
+    font-size: 0.78rem;
+    opacity: 0.9;
+  }
+  .top-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .back-btn {
+    background: rgba(255,255,255,0.18);
+    border: none;
+    color: white;
+    font-size: 1.3rem;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .back-btn:active { background: rgba(255,255,255,0.3); }
+  body.in-subject .back-btn { display: inline-flex; }
+  .top-titles { flex: 1; min-width: 0; }
+  .progress-wrap {
+    margin-top: 10px;
+    background: rgba(255,255,255,0.25);
+    border-radius: 99px;
+    height: 6px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    background: white;
+    height: 100%;
+    width: 0%;
+    transition: width 0.3s;
+    border-radius: 99px;
+  }
+  .progress-text {
+    font-size: 0.72rem;
+    margin-top: 4px;
+    opacity: 0.95;
+  }
+
+  main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 16px 12px 80px;
+  }
+
+  /* Home / subject picker */
+  .home-intro {
+    text-align: center;
+    padding: 24px 12px 8px;
+  }
+  .home-intro h2 {
+    margin: 0 0 6px;
+    font-size: 1.35rem;
+    color: var(--text);
+    font-weight: 700;
+  }
+  .home-intro p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+  .subject-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 22px;
+    max-width: 560px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .subject-card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 22px 20px;
+    border: 1.5px solid var(--line);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    position: relative;
+    overflow: hidden;
+    text-align: left;
+    width: 100%;
+    font-family: inherit;
+    color: inherit;
+  }
+  .subject-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0;
+    width: 6px;
+    height: 100%;
+    border-radius: 18px 0 0 18px;
+  }
+  .subject-card.bio::before { background: var(--bio); }
+  .subject-card.geo::before { background: var(--geo); }
+  .subject-card.qui::before { background: var(--qui); }
+  .subject-card.fis::before { background: var(--fis); }
+  .card-actions {
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .card-btn {
+    border: none;
+    border-radius: 12px;
+    padding: 12px 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.12s, filter 0.12s;
+  }
+  .card-btn:active {
+    transform: scale(0.97);
+    filter: brightness(0.95);
+  }
+  .card-btn-theory, .card-btn-glossary {
+    background: var(--card);
+    border: 1.5px solid var(--line);
+  }
+  .subject-card.bio .card-btn-theory,
+  .subject-card.bio .card-btn-glossary { color: var(--bio); border-color: var(--bio-border); }
+  .subject-card.geo .card-btn-theory,
+  .subject-card.geo .card-btn-glossary { color: var(--geo); border-color: var(--geo-border); }
+  .subject-card.qui .card-btn-theory,
+  .subject-card.qui .card-btn-glossary { color: var(--qui); border-color: var(--qui-border); }
+  .subject-card.fis .card-btn-theory,
+  .subject-card.fis .card-btn-glossary { color: var(--fis); border-color: var(--fis-border); }
+  .card-btn-quiz {
+    color: white;
+    grid-column: 1 / -1;
+  }
+  .subject-card.bio .card-btn-quiz { background: var(--bio); }
+  .subject-card.geo .card-btn-quiz { background: var(--geo); }
+  .subject-card.qui .card-btn-quiz { background: var(--qui); }
+  .subject-card.fis .card-btn-quiz { background: var(--fis); }
+  .subject-card .icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    margin-bottom: 12px;
+  }
+  .subject-card.bio .icon { background: var(--bio-soft); color: var(--bio); }
+  .subject-card.geo .icon { background: var(--geo-soft); color: var(--geo); }
+  .subject-card.qui .icon { background: var(--qui-soft); color: var(--qui); }
+  .subject-card.fis .icon { background: var(--fis-soft); color: var(--fis); }
+  .subject-card h3 {
+    margin: 0 0 6px;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+  .subject-card.bio h3 { color: var(--bio); }
+  .subject-card.geo h3 { color: var(--geo); }
+  .subject-card.qui h3 { color: var(--qui); }
+  .subject-card.fis h3 { color: var(--fis); }
+  .subject-card .desc {
+    margin: 0 0 14px;
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .subject-card .meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.82rem;
+    color: var(--muted);
+    border-top: 1px dashed var(--line);
+    padding-top: 12px;
+  }
+  .subject-card .count {
+    font-weight: 600;
+  }
+  .subject-card .arrow {
+    font-size: 1.2rem;
+  }
+  .subject-card.bio .arrow { color: var(--bio); }
+  .subject-card.geo .arrow { color: var(--geo); }
+  .subject-card.qui .arrow { color: var(--qui); }
+  .subject-card.fis .arrow { color: var(--fis); }
+  .subject-card .progress-mini {
+    margin-top: 8px;
+    background: var(--line);
+    height: 5px;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .subject-card .progress-mini-bar {
+    height: 100%;
+    width: 0%;
+    transition: width 0.3s;
+    border-radius: 99px;
+  }
+  .subject-card.bio .progress-mini-bar { background: var(--bio); }
+  .subject-card.geo .progress-mini-bar { background: var(--geo); }
+  .subject-card.qui .progress-mini-bar { background: var(--qui); }
+  .subject-card.fis .progress-mini-bar { background: var(--fis); }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Vista de Teoría */
+  .theory-content {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 18px 18px 22px;
+    border: 1px solid var(--line);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+  }
+  .theory-content h2 {
+    margin: 22px 0 8px;
+    font-size: 1.18rem;
+    line-height: 1.35;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--line);
+  }
+  .theory-content h2:first-child { margin-top: 0; }
+  .theory-content.bio h2 { color: var(--bio); border-bottom-color: var(--bio-border); }
+  .theory-content.geo h2 { color: var(--geo); border-bottom-color: var(--geo-border); }
+  .theory-content.qui h2 { color: var(--qui); border-bottom-color: var(--qui-border); }
+  .theory-content.fis h2 { color: var(--fis); border-bottom-color: var(--fis-border); }
+  .theory-content h3 {
+    margin: 16px 0 6px;
+    font-size: 1rem;
+    color: var(--text);
+  }
+  .theory-content p { margin: 6px 0 10px; font-size: 0.96rem; }
+  .theory-content ul, .theory-content ol {
+    margin: 6px 0 12px;
+    padding-left: 22px;
+    font-size: 0.95rem;
+  }
+  .theory-content li { margin-bottom: 5px; }
+  .theory-content strong { color: var(--text); }
+  .theory-content em { color: var(--muted); }
+  .theory-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 14px;
+    font-size: 0.9rem;
+  }
+  .theory-content th, .theory-content td {
+    border: 1px solid var(--line);
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .theory-content.bio th { background: var(--bio-soft); color: var(--bio); }
+  .theory-content.geo th { background: var(--geo-soft); color: var(--geo); }
+  .theory-content.qui th { background: var(--qui-soft); color: var(--qui); }
+  .theory-content.fis th { background: var(--fis-soft); color: var(--fis); }
+  .theory-content .formula {
+    display: block;
+    background: var(--bg);
+    border-left: 4px solid var(--line);
+    padding: 8px 12px;
+    margin: 8px 0;
+    border-radius: 6px;
+    font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 0.95rem;
+  }
+  .theory-content.bio .formula { border-left-color: var(--bio); }
+  .theory-content.geo .formula { border-left-color: var(--geo); }
+  .theory-content.qui .formula { border-left-color: var(--qui); }
+  .theory-content.fis .formula { border-left-color: var(--fis); }
+  .theory-content .tip {
+    margin-top: 22px;
+    background: var(--hint);
+    border: 1px solid var(--hint-border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 0.92rem;
+  }
+  .theory-cta {
+    margin-top: 18px;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .theory-cta button {
+    border: none;
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: white;
+    font-family: inherit;
+  }
+  .theory-cta button:active { filter: brightness(0.95); }
+  .theory-cta .start-quiz-btn.bio { background: var(--bio); }
+  .theory-cta .start-quiz-btn.geo { background: var(--geo); }
+  .theory-cta .start-quiz-btn.qui { background: var(--qui); }
+  .theory-cta .start-quiz-btn.fis { background: var(--fis); }
+  .theory-cta .home-btn {
+    background: var(--card);
+    color: var(--text);
+    border: 1.5px solid var(--line);
+  }
+  .theory-cta .alt-btn {
+    background: var(--card);
+    border: 1.5px solid var(--line);
+  }
+  .theory-cta .alt-btn.bio { color: var(--bio); border-color: var(--bio-border); }
+  .theory-cta .alt-btn.geo { color: var(--geo); border-color: var(--geo-border); }
+  .theory-cta .alt-btn.qui { color: var(--qui); border-color: var(--qui-border); }
+  .theory-cta .alt-btn.fis { color: var(--fis); border-color: var(--fis-border); }
+
+  /* Vista del glosario */
+  .glossary-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin: 0 0 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  }
+  .glossary-search input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 0.96rem;
+    font-family: inherit;
+    color: var(--text);
+  }
+  .glossary-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .glossary-item {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+    border-left-width: 4px;
+  }
+  .glossary-item.bio { border-left-color: var(--bio); }
+  .glossary-item.geo { border-left-color: var(--geo); }
+  .glossary-item.qui { border-left-color: var(--qui); }
+  .glossary-item.fis { border-left-color: var(--fis); }
+  .glossary-item.hidden { display: none; }
+  .glossary-item .term {
+    font-weight: 700;
+    font-size: 1rem;
+    margin: 0 0 4px;
+  }
+  .glossary-item.bio .term { color: var(--bio); }
+  .glossary-item.geo .term { color: var(--geo); }
+  .glossary-item.qui .term { color: var(--qui); }
+  .glossary-item.fis .term { color: var(--fis); }
+  .glossary-item .def {
+    margin: 0;
+    font-size: 0.93rem;
+    line-height: 1.5;
+    color: var(--text);
+  }
+  .glossary-empty {
+    padding: 30px 16px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  /* Tarjetas de materias en columna vertical: el usuario las recorre con scroll. */
+
+  .section-header {
+    margin: 24px 6px 12px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    color: white;
+  }
+  .section-header.bio { background: var(--bio); }
+  .section-header.geo { background: var(--geo); }
+  .section-header.qui { background: var(--qui); }
+  .section-header.fis { background: var(--fis); }
+  .section-header h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .section-header p {
+    margin: 4px 0 0;
+    font-size: 0.82rem;
+    opacity: 0.95;
+    font-style: italic;
+  }
+  .section-header .meta {
+    margin-top: 6px;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    opacity: 0.85;
+  }
+
+  .question {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 16px 14px;
+    margin: 12px 0;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 1px 8px rgba(0,0,0,0.04);
+    border: 1px solid var(--line);
+  }
+  .question .num {
+    display: inline-block;
+    background: var(--bio);
+    color: white;
+    font-weight: 700;
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 0.85rem;
+    margin-bottom: 10px;
+  }
+  .question.geo-q .num { background: var(--geo); }
+  .question.qui-q .num { background: var(--qui); }
+  .question.fis-q .num { background: var(--fis); }
+
+  .stem {
+    font-size: 1rem;
+    margin: 0 0 12px;
+    line-height: 1.55;
+  }
+  .stem strong { font-weight: 600; }
+  .stem em { font-style: italic; }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 14px;
+    font-size: 0.9rem;
+    background: #fafbfc;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+  }
+  .data-table th, .data-table td {
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--line);
+  }
+  .data-table th {
+    background: #eef0f3;
+    font-weight: 600;
+    font-size: 0.82rem;
+  }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table .col-key {
+    font-weight: 600;
+    white-space: nowrap;
+    width: 38%;
+  }
+
+  .num-list {
+    margin: 6px 0 14px;
+    padding-left: 22px;
+    font-size: 0.95rem;
+  }
+  .num-list li { margin: 3px 0; }
+
+  .options {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 12px;
+    background: #fafbfc;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    font-size: 0.95rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .option:active { background: #eef0f3; }
+  .option .letter {
+    font-weight: 700;
+    color: var(--muted);
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid var(--line);
+    font-size: 0.82rem;
+    background: white;
+  }
+  .option.selected {
+    background: #eaf1fb;
+    border-color: var(--geo);
+  }
+  .option.selected .letter {
+    background: var(--geo);
+    color: white;
+    border-color: var(--geo);
+  }
+  .option.correct {
+    background: var(--correct-bg);
+    border-color: var(--correct);
+  }
+  .option.correct .letter {
+    background: var(--correct);
+    color: white;
+    border-color: var(--correct);
+  }
+  .option.wrong {
+    background: var(--wrong-bg);
+    border-color: var(--wrong);
+  }
+  .option.wrong .letter {
+    background: var(--wrong);
+    color: white;
+    border-color: var(--wrong);
+  }
+
+  .actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    flex: 1 1 auto;
+    min-width: 130px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary {
+    background: var(--bio);
+    color: white;
+  }
+  .question.geo-q .btn-primary { background: var(--geo); }
+  .question.qui-q .btn-primary { background: var(--qui); }
+  .question.fis-q .btn-primary { background: var(--fis); }
+  .btn-secondary {
+    background: white;
+    color: var(--text);
+    border: 1.5px solid var(--line);
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .feedback {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok {
+    background: var(--correct-bg);
+    color: #0e5727;
+    border-left: 4px solid var(--correct);
+  }
+  .feedback.no {
+    background: var(--wrong-bg);
+    color: #7a0e1c;
+    border-left: 4px solid var(--wrong);
+  }
+
+  .scaffold {
+    margin-top: 12px;
+    background: var(--hint);
+    border: 1px solid var(--hint-border);
+    border-radius: 10px;
+    overflow: hidden;
+    display: none;
+  }
+  .scaffold.show { display: block; }
+  .scaffold-header {
+    padding: 10px 14px;
+    background: rgba(243, 211, 107, 0.4);
+    font-weight: 600;
+    font-size: 0.88rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .scaffold-body {
+    padding: 12px 14px;
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+  .scaffold-body p { margin: 0 0 8px; }
+  .scaffold-body p:last-child { margin-bottom: 0; }
+  .scaffold-body ul {
+    margin: 4px 0 8px;
+    padding-left: 20px;
+  }
+  .scaffold-body li { margin: 3px 0; }
+  .scaffold-body strong { color: #7a5300; }
+
+  .reset-bar {
+    text-align: center;
+    margin: 30px 0 0;
+  }
+  .reset-bar button {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    padding: 10px 20px;
+    border-radius: 99px;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.75rem;
+    padding: 24px 16px;
+  }
+
+  /* Tablet / desktop */
+  @media (min-width: 600px) {
+    body { font-size: 16.5px; }
+    .question { padding: 20px; }
+    .stem { font-size: 1.05rem; }
+    .data-table { font-size: 0.95rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top" id="topHeader">
+  <div class="top-row">
+    <button class="back-btn" id="backBtn" aria-label="Volver">←</button>
+    <div class="top-titles">
+      <h1 id="topTitle">Ciencias Experimentales</h1>
+      <p id="topSubtitle">Versión de práctica · Guía para la certificación 2025</p>
+    </div>
+  </div>
+  <div id="progressArea" style="display:none;">
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="progress-text"><span id="progressText">0 contestadas</span> · <span id="scoreText">0 correctas</span></div>
+  </div>
+</header>
+
+<!-- HOME VIEW -->
+<main id="homeView" class="view active">
+  <div class="home-intro">
+    <h2>Elige una materia</h2>
+    <p>Selecciona el área que quieres practicar</p>
+  </div>
+  <div class="subject-grid">
+    <div class="subject-card bio">
+      <div class="icon">🧬</div>
+      <h3>Biología</h3>
+      <p class="desc">Origen de la vida, biomoléculas, taxonomía, organelos, fotosíntesis, mitosis, genética, evolución y ecología.</p>
+      <div class="progress-mini"><div class="progress-mini-bar" id="bioMiniBar"></div></div>
+      <div class="meta-row">
+        <span class="count">14 reactivos</span>
+        <span class="arrow" id="bioMiniText">Sin comenzar</span>
+      </div>
+      <div class="card-actions">
+        <button class="card-btn card-btn-theory" data-subject="bio" data-action="theory">📖 Teoría</button>
+        <button class="card-btn card-btn-glossary" data-subject="bio" data-action="glossary">📚 Glosario</button>
+        <button class="card-btn card-btn-quiz" data-subject="bio" data-action="quiz">Cuestionario →</button>
+      </div>
+    </div>
+    <div class="subject-card geo">
+      <div class="icon">🌎</div>
+      <h3>Geografía</h3>
+      <p class="desc">Cartografía, SIG, erosión, recursos naturales, climas, demografía, riesgos geológicos y zonas marítimas.</p>
+      <div class="progress-mini"><div class="progress-mini-bar" id="geoMiniBar"></div></div>
+      <div class="meta-row">
+        <span class="count">10 reactivos</span>
+        <span class="arrow" id="geoMiniText">Sin comenzar</span>
+      </div>
+      <div class="card-actions">
+        <button class="card-btn card-btn-theory" data-subject="geo" data-action="theory">📖 Teoría</button>
+        <button class="card-btn card-btn-glossary" data-subject="geo" data-action="glossary">📚 Glosario</button>
+        <button class="card-btn card-btn-quiz" data-subject="geo" data-action="quiz">Cuestionario →</button>
+      </div>
+    </div>
+    <div class="subject-card qui">
+      <div class="icon">⚗️</div>
+      <h3>Química</h3>
+      <p class="desc">Partículas subatómicas, modelo de Bohr, gases nobles, estados de la materia, redox, pH, enlaces, gases ideales y grupos funcionales.</p>
+      <div class="progress-mini"><div class="progress-mini-bar" id="quiMiniBar"></div></div>
+      <div class="meta-row">
+        <span class="count">18 reactivos</span>
+        <span class="arrow" id="quiMiniText">Sin comenzar</span>
+      </div>
+      <div class="card-actions">
+        <button class="card-btn card-btn-theory" data-subject="qui" data-action="theory">📖 Teoría</button>
+        <button class="card-btn card-btn-glossary" data-subject="qui" data-action="glossary">📚 Glosario</button>
+        <button class="card-btn card-btn-quiz" data-subject="qui" data-action="quiz">Cuestionario →</button>
+      </div>
+    </div>
+    <div class="subject-card fis">
+      <div class="icon">⚛️</div>
+      <h3>Física</h3>
+      <p class="desc">Cinemática, leyes de Newton, Kepler, transferencia de calor, termodinámica, gases, Hooke, Arquímedes, Coulomb, potencia eléctrica y Snell.</p>
+      <div class="progress-mini"><div class="progress-mini-bar" id="fisMiniBar"></div></div>
+      <div class="meta-row">
+        <span class="count">18 reactivos</span>
+        <span class="arrow" id="fisMiniText">Sin comenzar</span>
+      </div>
+      <div class="card-actions">
+        <button class="card-btn card-btn-theory" data-subject="fis" data-action="theory">📖 Teoría</button>
+        <button class="card-btn card-btn-glossary" data-subject="fis" data-action="glossary">📚 Glosario</button>
+        <button class="card-btn card-btn-quiz" data-subject="fis" data-action="quiz">Cuestionario →</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- SUBJECT VIEW -->
+<main id="subjectView" class="view">
+  <div id="subjectHeader"></div>
+  <div id="exam"></div>
+  <div class="reset-bar">
+    <button id="resetBtn">Reiniciar esta materia</button>
+  </div>
+</main>
+
+<!-- THEORY VIEW -->
+<main id="theoryView" class="view">
+  <div id="theoryHeader"></div>
+  <div id="theoryContent"></div>
+  <div class="theory-cta" id="theoryCTA"></div>
+</main>
+
+<!-- GLOSSARY VIEW -->
+<main id="glossaryView" class="view">
+  <div id="glossaryHeader"></div>
+  <div class="glossary-search">
+    <span>🔎</span>
+    <input id="glossarySearch" type="text" placeholder="Buscar término…" autocomplete="off">
+  </div>
+  <div class="glossary-list" id="glossaryList"></div>
+  <div class="theory-cta" id="glossaryCTA"></div>
+</main>
+
+<footer>
+  Versión web móvil generada a partir del documento original.<br>
+  14 Biología + 10 Geografía + 18 Química + 18 Física = 60 preguntas.
+</footer>
+
+<script>
+const QUESTIONS = [
+  // ===== BIOLOGÍA =====
+  {
+    id: 1, area: "bio",
+    stem: "Relacione las teorías del origen de la vida con su descripción.",
+    table: {
+      headers: ["Teoría", "Descripción"],
+      rows: [
+        ["1. Generación espontánea", "a. Un ser vivo solo puede proceder de otro ser vivo"],
+        ["2. Panspermia",             "b. La vida se generó a partir de materia orgánica"],
+        ["3. Biogénesis",             "c. Fue creada por un ser supremo todo poderoso"],
+        ["4. Síntesis abiótica",      "d. La vida vino de otro planeta a través de meteoritos"],
+        ["",                          "e. La vida surgió de moléculas químicas"]
+      ]
+    },
+    options: ["1a, 2b, 3d, 4c", "1b, 2d, 3a, 4e", "1c, 2a, 3e, 4d", "1d, 2a, 3c, 4b"],
+    answer: 1,
+    scaffold: `<p><strong>Paso 1:</strong> Identifica la palabra clave de cada teoría.</p>
+      <ul>
+        <li><strong>Generación espontánea:</strong> la vida surge <em>por sí sola</em> de la materia orgánica.</li>
+        <li><strong>Panspermia:</strong> "pan" = todo, "spermia" = semilla. Semillas de vida que viajan por el espacio.</li>
+        <li><strong>Biogénesis:</strong> "bio" = vida, "génesis" = origen. La vida solo surge de <em>otra vida</em>.</li>
+        <li><strong>Síntesis abiótica:</strong> "a-biótica" = sin vida. Se sintetizó vida a partir de moléculas químicas.</li>
+      </ul>
+      <p><strong>Paso 2:</strong> Relaciona: 1→b, 2→d, 3→a, 4→e.</p>`
+  },
+  {
+    id: 2, area: "bio",
+    stem: "Relacione la biomolécula con su función metabólica.",
+    table: {
+      headers: ["Biomolécula", "Función metabólica"],
+      rows: [
+        ["1. Carbohidratos",   "a. Determinan la forma y estructura de las células y dirigen casi todos los procesos vitales"],
+        ["2. Lípidos",         "b. Comprenden el almacenamiento y la expresión de información genética"],
+        ["3. Proteínas",       "c. Constituyen la reserva energética de uso tardío o diferido"],
+        ["4. Ácidos nucleicos","d. Necesarias para el funcionamiento celular, crecimiento y desarrollo"],
+        ["",                   "e. Sirven como fuentes de energía inmediata y elementos estructurales"]
+      ]
+    },
+    options: ["1a, 2c, 3b, 4d", "1a, 2e, 3d, 4c", "1e, 2a, 3b, 4c", "1e, 2c, 3a, 4b"],
+    answer: 3,
+    scaffold: `<p><strong>Paso 1:</strong> Energía rápida → carbohidratos (opción e).</p>
+      <p><strong>Paso 2:</strong> Reserva para después → lípidos (opción c).</p>
+      <p><strong>Paso 3:</strong> Forma y procesos vitales → proteínas (opción a).</p>
+      <p><strong>Paso 4:</strong> Información genética → ácidos nucleicos (opción b).</p>
+      <p><strong>Combinación:</strong> 1e, 2c, 3a, 4b.</p>`
+  },
+  {
+    id: 3, area: "bio",
+    stem: "De las siguientes opciones, elija aquella que corresponda a un <strong>monosacárido</strong>.",
+    options: ["Almidón", "Celulosa", "Colesterol", "Glucosa"],
+    answer: 3,
+    scaffold: `<p><strong>Paso 1:</strong> Clasificación de carbohidratos:</p>
+      <ul>
+        <li><strong>Mono</strong>sacárido = <em>una sola</em> molécula (glucosa, fructosa, galactosa).</li>
+        <li><strong>Di</strong>sacárido = dos unidades (sacarosa, lactosa).</li>
+        <li><strong>Poli</strong>sacárido = muchas unidades (almidón, celulosa, glucógeno).</li>
+      </ul>
+      <p><strong>Paso 2:</strong> Almidón y celulosa son polisacáridos. El colesterol es un lípido.</p>
+      <p><strong>Paso 3:</strong> Solo queda la glucosa.</p>`
+  },
+  {
+    id: 4, area: "bio",
+    stem: "El perro doméstico es un mamífero carnívoro y su nombre científico es <em>Canis familiaris</em>. Identifique en orden de aparición las categorías taxonómicas que le corresponden.",
+    list: ["Género", "Especie", "Reino", "Familia"],
+    options: ["1, 2, 4", "2, 3, 4", "3, 1, 2", "3, 4, 1"],
+    answer: 2,
+    scaffold: `<p><strong>Paso 1:</strong> Subraya las palabras clave en orden de aparición:</p>
+      <ul>
+        <li>"mamífero carnívoro" → animal → <strong>Reino</strong> (3).</li>
+        <li>"<em>Canis</em>" → primer nombre del binomio = <strong>Género</strong> (1).</li>
+        <li>"<em>familiaris</em>" → segundo nombre = <strong>Especie</strong> (2).</li>
+      </ul>
+      <p><strong>Paso 2:</strong> Familia (Canidae) no se menciona explícitamente.</p>
+      <p><strong>Orden:</strong> 3, 1, 2.</p>`
+  },
+  {
+    id: 5, area: "bio",
+    stem: "Relacione el organelo celular con el proceso que le corresponde.",
+    table: {
+      headers: ["Organelo", "Proceso"],
+      rows: [
+        ["1. Cloroplasto","a. Contiene al ADN responsable de la expresión genética"],
+        ["2. Mitocondria","b. Degradación de moléculas"],
+        ["3. Núcleo",     "c. Fotosíntesis"],
+        ["4. Ribosoma",   "d. Respiración celular y generación de energía"],
+        ["",              "e. Síntesis de proteínas"]
+      ]
+    },
+    options: ["1a, 2c, 3e, 4b", "1b, 2d, 3a, 4e", "1c, 2d, 3e, 4b", "1e, 2c, 3a, 4d"],
+    answer: 1,
+    scaffold: `<p><strong>Paso 1:</strong> Asocia cada organelo:</p>
+      <ul>
+        <li><strong>Cloroplasto</strong> → fotosíntesis (c).</li>
+        <li><strong>Mitocondria</strong> → respiración celular y ATP (d).</li>
+        <li><strong>Núcleo</strong> → ADN, expresión genética (a).</li>
+        <li><strong>Ribosoma</strong> → síntesis de proteínas (e).</li>
+      </ul>
+      <p><strong>Paso 2:</strong> La opción B (1b, 2d, 3a, 4e) coincide en 3 de 4 con la mejor combinación posible y es la respuesta indicada en la guía.</p>`
+  },
+  {
+    id: 6, area: "bio",
+    stem: "¿Cuál es el proceso para extraer energía en forma de <strong>ATP</strong> de la glucosa en los alimentos que consumimos a diario?",
+    options: ["Fase oscura", "Fotosíntesis", "Respiración celular", "Respiración anaerobia"],
+    answer: 2,
+    scaffold: `<p><strong>Paso 1:</strong> Palabras clave: extraer ATP, glucosa, alimentos.</p>
+      <p><strong>Paso 2:</strong> Fotosíntesis y fase oscura son de plantas. La respiración anaerobia (sin oxígeno) produce poco ATP.</p>
+      <p><strong>Paso 3:</strong> La <strong>respiración celular</strong> aerobia descompone glucosa con oxígeno y produce 36–38 ATP.</p>`
+  },
+  {
+    id: 7, area: "bio",
+    stem: "Relacione la fase de la fotosíntesis con los procesos que le corresponden.",
+    table: {
+      headers: ["Fase", "Proceso"],
+      rows: [
+        ["1. Luminosa","a. Se utilizan ATP y NADPH para producir compuestos orgánicos"],
+        ["2. Oscura",  "b. Se libera bióxido de carbono y agua"],
+        ["",           "c. Absorción de energía de longitudes de onda por la clorofila"],
+        ["",           "d. Se realiza en los tilacoides del cloroplasto"],
+        ["",           "e. Se realiza en el estroma del cloroplasto"]
+      ]
+    },
+    options: ["1ad, 2cb", "1bc, 2de", "1cd, 2ae", "1ce, 2bd"],
+    answer: 2,
+    scaffold: `<p><strong>Fase luminosa</strong> → necesita luz: clorofila absorbe luz (c) y ocurre en los <strong>tilacoides</strong> (d).</p>
+      <p><strong>Fase oscura</strong> (ciclo de Calvin) → usa ATP y NADPH para fabricar compuestos orgánicos (a) en el <strong>estroma</strong> (e).</p>
+      <p><strong>Combinación:</strong> 1cd, 2ae.</p>`
+  },
+  {
+    id: 8, area: "bio",
+    stem: "¿Cuál es el orden correcto de la división celular por <strong>Mitosis</strong>?",
+    list: ["Anafase", "Metafase", "Profase", "Telofase"],
+    options: ["1, 4, 3, 2", "3, 1, 4, 2", "3, 2, 1, 4", "4, 1, 3, 2"],
+    answer: 2,
+    scaffold: `<p><strong>Mnemotecnia:</strong> "<em>Pro·Me·Ana·Tele</em>"</p>
+      <ul>
+        <li><strong>Profase</strong>: cromatina se condensa.</li>
+        <li><strong>Metafase</strong>: cromosomas se alinean en el centro ("meta" = medio).</li>
+        <li><strong>Anafase</strong>: cromátidas se separan a polos opuestos.</li>
+        <li><strong>Telofase</strong>: se forman dos núcleos nuevos ("telo" = final).</li>
+      </ul>
+      <p><strong>Orden:</strong> Profase(3), Metafase(2), Anafase(1), Telofase(4) → 3, 2, 1, 4.</p>`
+  },
+  {
+    id: 9, area: "bio",
+    stem: "La comunicación celular permite intercambiar información fisicoquímica con el ambiente y con otras células para <strong>adaptarse a los cambios</strong> del medio. Lo anterior es ejemplo del mecanismo de:",
+    options: ["crecimiento", "homeostasis", "irritabilidad", "organización"],
+    answer: 2,
+    scaffold: `<p>Palabras clave: <em>percibir y responder</em> a estímulos del medio.</p>
+      <ul>
+        <li><strong>Crecimiento:</strong> aumento de tamaño/células.</li>
+        <li><strong>Homeostasis:</strong> equilibrio interno.</li>
+        <li><strong>Irritabilidad:</strong> percibir y responder a estímulos. ✓</li>
+        <li><strong>Organización:</strong> niveles estructurales.</li>
+      </ul>`
+  },
+  {
+    id: 10, area: "bio",
+    stem: "Si se cruza una planta con semillas (LL) con otra (rr) y en la F1 se obtiene 100% de semillas lisas, el enunciado corresponde a la:",
+    options: ["adquisición de caracteres", "herencia ligada al sexo", "primera ley de Mendel", "segunda ley de Mendel"],
+    answer: 2,
+    scaffold: `<p>Pistas: monohíbrido, padres homocigotos (LL × rr), F1 100% uniforme.</p>
+      <ul>
+        <li><strong>1.ª Ley</strong> (Uniformidad): F1 100% uniforme con el carácter dominante.</li>
+        <li><strong>2.ª Ley</strong> (Segregación): aparece la proporción 3:1 en F2.</li>
+      </ul>
+      <p>El enunciado describe la <strong>1.ª ley de Mendel</strong>.</p>`
+  },
+  {
+    id: 11, area: "bio",
+    stem: "¿A qué teoría se refiere? <em>«Los seres vivos han evolucionado gradualmente, adaptándose y sobreviviendo con variaciones que pueden conducir al surgimiento de una nueva especie.»</em>",
+    options: ["Catastrofista", "Darwinista", "Lamarckista", "Sintética"],
+    answer: 1,
+    scaffold: `<p>Ideas clave: <em>evolución gradual</em>, <em>adaptación</em>, <em>variaciones</em>.</p>
+      <ul>
+        <li><strong>Catastrofista</strong> (Cuvier): especies desaparecen por catástrofes.</li>
+        <li><strong>Lamarckista</strong>: herencia de caracteres adquiridos.</li>
+        <li><strong>Sintética</strong>: combina genética + evolución (más moderna).</li>
+      </ul>
+      <p><strong>Darwin</strong>: variaciones naturales + selección natural → nuevas especies.</p>`
+  },
+  {
+    id: 12, area: "bio",
+    stem: "Relacione la característica de la población con su descripción.",
+    table: {
+      headers: ["Propiedad", "Descripción"],
+      rows: [
+        ["1. Mortalidad",       "a. Número de organismos que nacen en un tiempo y lugar"],
+        ["2. Migración",        "b. Máxima capacidad de reproducción en condiciones óptimas"],
+        ["3. Natalidad",        "c. Traslado de la población de una región a otra"],
+        ["4. Potencial biótico","d. Factores que regulan el crecimiento de una especie"],
+        ["",                    "e. Número de organismos que fallecen en un tiempo y lugar"]
+      ]
+    },
+    options: ["1a, 2d, 3c, 4b", "1a, 2e, 3d, 4c", "1e, 2c, 3a, 4b", "1e, 2d, 3b, 4a"],
+    answer: 2,
+    scaffold: `<ul>
+      <li><strong>Mortalidad</strong> ("morir") → fallecen (e).</li>
+      <li><strong>Migración</strong> ("migrar") → traslado (c).</li>
+      <li><strong>Natalidad</strong> ("nacer") → nacen (a).</li>
+      <li><strong>Potencial biótico</strong> → máxima reproducción en condiciones óptimas (b).</li>
+    </ul>
+    <p><strong>Combinación:</strong> 1e, 2c, 3a, 4b.</p>`
+  },
+  {
+    id: 13, area: "bio",
+    stem: "Relacione el concepto con su definición correspondiente.",
+    table: {
+      headers: ["Relación interespecífica", "Definición"],
+      rows: [
+        ["1. Competencia", "a. En detrimento de las dos especies; usan el mismo recurso"],
+        ["2. Parasitismo", "b. Ambas se benefician; relación obligada"],
+        ["3. Mutualismo",  "c. Ambas se benefician; no permanente ni obligatoria"],
+        ["4. Comensalismo","d. Una se beneficia, la otra no se perjudica"],
+        ["",               "e. Una se beneficia y vive a costa de otra perjudicada"]
+      ]
+    },
+    options: ["1a, 2b, 3d, 4c", "1a, 2e, 3c, 4d", "1c, 2b, 3a, 4e", "1d, 2c, 3b, 4a"],
+    answer: 1,
+    scaffold: `<p>Tabla de signos +, −, 0:</p>
+      <ul>
+        <li><strong>Competencia</strong> (−/−): ambas pierden → a.</li>
+        <li><strong>Parasitismo</strong> (+/−): una a costa de otra → e.</li>
+        <li><strong>Mutualismo</strong> (+/+): aquí, no obligatoria → c.</li>
+        <li><strong>Comensalismo</strong> (+/0): una gana, otra ni gana ni pierde → d.</li>
+      </ul>
+      <p><strong>Combinación:</strong> 1a, 2e, 3c, 4d.</p>`
+  },
+  {
+    id: 14, area: "bio",
+    stem: "Complete el texto: <em>«El movimiento de energía en un ecosistema se representa mediante ____, donde solo el 10% de energía pasa de un nivel a otro… El flujo de la materia se representa por ____ de los elementos como C, N, O, S y P.»</em>",
+    options: [
+      "la cadena trófica — los ciclos biológicos",
+      "la red trófica — la pirámide trófica",
+      "la pirámide trófica — los ciclos biogeoquímicos",
+      "los ciclos biogeoquímicos — la red trófica"
+    ],
+    answer: 2,
+    scaffold: `<p><strong>1er espacio:</strong> la regla del 10% se ve en la <strong>pirámide trófica</strong> (energía disminuye en cada nivel).</p>
+      <p><strong>2do espacio:</strong> los elementos C, N, O, S, P circulan en los <strong>ciclos biogeoquímicos</strong> (bio + geo + químico).</p>`
+  },
+
+  // ===== GEOGRAFÍA =====
+  {
+    id: 15, area: "geo",
+    stem: "Además del título y la escala, ¿qué otros elementos siempre deben estar presentes en un mapa?",
+    options: ["Autor y simbología", "Relieve y autor", "Orientación y relieve", "Simbología y coordenadas"],
+    answer: 3,
+    scaffold: `<p>Elementos esenciales de todo mapa: <strong>título, escala, simbología y coordenadas</strong>.</p>
+      <ul>
+        <li>Autor → complementario.</li>
+        <li>Relieve → solo en mapas físicos.</li>
+        <li>Orientación → suele asumirse (norte arriba).</li>
+      </ul>`
+  },
+  {
+    id: 16, area: "geo",
+    stem: "¿Qué herramienta geográfica permite crear consultas interactivas, analizar información espacial, editar datos y mapas, y presentar resultados de forma <strong>dinámica</strong>?",
+    options: ["Carta topográfica", "Croquis", "Imagen de Satélite", "SIG"],
+    answer: 3,
+    scaffold: `<p>Palabras clave: <em>interactivo, dinámico, editar datos</em> → algo digital.</p>
+      <ul>
+        <li>Carta topográfica → impresa, estática.</li>
+        <li>Croquis → dibujo simple sin escala.</li>
+        <li>Imagen de satélite → fotografía, no permite editar datos por sí sola.</li>
+      </ul>
+      <p>Un <strong>SIG</strong> (Sistema de Información Geográfica) combina mapas con bases de datos: ArcGIS, QGIS, Google Earth Pro.</p>`
+  },
+  {
+    id: 17, area: "geo",
+    stem: "Identifique los tipos de <strong>erosión</strong> que influyen en la formación y modelan el relieve en la Tierra.",
+    list: ["Eólica", "Marina", "Tectónica", "Volcánica", "Fluvial"],
+    options: ["1, 2, 5", "1, 3, 4", "2, 3, 5", "2, 4, 5"],
+    answer: 0,
+    scaffold: `<p>Erosión = desgaste por agentes <strong>externos</strong> (exógenos).</p>
+      <ul>
+        <li>Eólica (1) → viento ✓</li>
+        <li>Marina (2) → oleaje ✓</li>
+        <li>Tectónica (3) → endógena ✗</li>
+        <li>Volcánica (4) → endógena ✗</li>
+        <li>Fluvial (5) → ríos ✓</li>
+      </ul>`
+  },
+  {
+    id: 18, area: "geo",
+    stem: "Relacione el tipo de recurso con sus ejemplos.",
+    table: {
+      headers: ["Recurso", "Ejemplo"],
+      rows: [
+        ["1. Inagotables",   "a. Agua, flora y fauna"],
+        ["2. Renovables",    "b. Minerales, metales e hidrocarburos"],
+        ["3. No renovables", "c. Energía solar, eólica y geotérmica"],
+        ["",                 "d. Vidrio, plástico y aluminio"]
+      ]
+    },
+    options: ["1a, 2c, 3b", "1b, 2a, 3d", "1b, 2c, 3d", "1c, 2a, 3b"],
+    answer: 3,
+    scaffold: `<ul>
+      <li><strong>Inagotables</strong> → no se acaban: solar, eólica, geotérmica (c).</li>
+      <li><strong>Renovables</strong> → se regeneran: agua, flora, fauna (a).</li>
+      <li><strong>No renovables</strong> → tardan millones de años: minerales, metales, hidrocarburos (b).</li>
+    </ul>
+    <p><strong>Combinación:</strong> 1c, 2a, 3b.</p>`
+  },
+  {
+    id: 19, area: "geo",
+    stem: "<strong>El Paricutín</strong>: «Su nacimiento significó la destrucción de dos pueblos en Michoacán el 20 de febrero de 1943; su actividad dejó sepultado al pueblo de San Juan Parangaricutiro.» ¿Qué tipo de fenómeno natural es?",
+    options: ["Erupción volcánica", "Depresión tropical", "Heladas", "Sismicidad"],
+    answer: 0,
+    scaffold: `<p>Pistas: <em>nacimiento</em>, <em>sepultó al pueblo</em> → lava y ceniza volcánica.</p>
+      <p>El Paricutín es el volcán más joven de América; nació en un campo de cultivo en 1943.</p>`
+  },
+  {
+    id: 20, area: "geo",
+    stem: "El derrame de ácido sulfúrico en la Terminal Marítima de Guaymas (2019) provocó daño a la fauna y flora del Mar de Cortés. Esto afectó al sector:",
+    options: ["agrícola", "ganadero", "industrial", "pesquero"],
+    answer: 3,
+    scaffold: `<p>Daño en el <em>mar</em> → fauna y flora marina.</p>
+      <ul>
+        <li>Agrícola → cultivos en tierra ✗</li>
+        <li>Ganadero → animales de granja ✗</li>
+        <li>Industrial → es quien causó el daño, no quien fue afectado ✗</li>
+      </ul>
+      <p>El sector <strong>pesquero</strong> depende directamente del Mar de Cortés.</p>`
+  },
+  {
+    id: 21, area: "geo",
+    stem: "En 2019, en Manzanillo, Colima se registraron 29 °C en verano y 1 053 mm de precipitación anual. ¿Qué tipo de clima es?",
+    options: [
+      "Af — Tropical con lluvias todo el año",
+      "Aw — Tropical con lluvias en verano",
+      "Cf — Templado con lluvias todo el año",
+      "Cw — Templado con lluvias en verano"
+    ],
+    answer: 1,
+    scaffold: `<p>Clasificación de Köppen:</p>
+      <ul>
+        <li><strong>A</strong> = Tropical (mes más frío > 18 °C). Manzanillo a nivel del mar → A.</li>
+        <li><strong>f</strong> = lluvias todo el año / <strong>w</strong> = lluvias en verano (invierno seco).</li>
+      </ul>
+      <p>Manzanillo: lluvias en verano → <strong>Aw</strong>.</p>`
+  },
+  {
+    id: 22, area: "geo",
+    stem: "Los siguientes son indicadores demográficos, <strong>excepto</strong>:",
+    options: ["fecundidad", "migración", "morbilidad", "natalidad"],
+    answer: 2,
+    scaffold: `<p>Demografía estudia las poblaciones humanas (nacer, morir, migrar).</p>
+      <ul>
+        <li>Fecundidad ✓ (hijos por mujer)</li>
+        <li>Migración ✓ (movimiento)</li>
+        <li>Natalidad ✓ (nacimientos)</li>
+        <li><strong>Morbilidad</strong> ✗ → mide enfermedades; es indicador de salud pública.</li>
+      </ul>`
+  },
+  {
+    id: 23, area: "geo",
+    stem: "Identifique los fenómenos <strong>geológicos</strong> que ponen en riesgo a las personas.",
+    list: ["Erupción volcánica", "Explosión por sustancias inflamables", "Desplazamiento de laderas", "Fuga de sustancias tóxicas", "Tsunamis", "Residuos biológicos"],
+    options: ["1, 2, 4", "1, 3, 5", "2, 3, 6", "4, 5, 6"],
+    answer: 1,
+    scaffold: `<p>Geológicos = naturales, de la Tierra:</p>
+      <ul>
+        <li>(1) Erupción volcánica ✓</li>
+        <li>(2) Explosión química → antrópico ✗</li>
+        <li>(3) Desplazamiento de laderas ✓</li>
+        <li>(4) Fuga de sustancias → antrópico ✗</li>
+        <li>(5) Tsunamis ✓</li>
+        <li>(6) Residuos biológicos → sanitario ✗</li>
+      </ul>`
+  },
+  {
+    id: 24, area: "geo",
+    stem: "¿Cómo se le conoce al área del mar que comprende 370 km desde la costa hacia mar adentro, donde los barcos mexicanos pueden circular libremente con fines de transporte o pesca?",
+    options: ["Océano Territorial", "Superficie Insular", "Superficie Territorial", "Zona Económicamente Exclusiva"],
+    answer: 3,
+    scaffold: `<p>Pistas: 370 km, derechos económicos exclusivos.</p>
+      <ul>
+        <li>Mar territorial: 22.2 km (12 millas náuticas) — soberanía total.</li>
+        <li>Superficie insular: las islas.</li>
+        <li>Superficie territorial: tierra.</li>
+      </ul>
+      <p><strong>ZEE</strong> = 200 millas náuticas (≈ 370 km). México tiene derechos exclusivos para pesca, petróleo y minerales.</p>`
+  },
+
+  // ===== QUÍMICA =====
+  {
+    id: 25, area: "qui",
+    stem: "Relacione las partículas subatómicas con sus características.",
+    table: {
+      headers: ["Partícula", "Característica"],
+      rows: [
+        ["1. Protón",   "a. Da identidad al elemento al no variar su número de partículas"],
+        ["2. Neutrón",  "b. Si varía su número de partículas genera los isótopos"],
+        ["3. Electrón", "c. Tiene masa, pero no tiene carga"],
+        ["",            "d. Se encuentran distribuidos en niveles de energía"],
+        ["",            "e. Interactúan para formar enlaces químicos"],
+        ["",            "f. Ocupan menos volumen dentro del átomo"],
+        ["",            "g. Determina su número atómico"]
+      ]
+    },
+    options: ["1ag, 2bc, 3de", "1bg, 2ac, 3ef", "1ce, 2bf, 3ag", "1fg, 2ad, 3ce"],
+    answer: 0,
+    scaffold: `<p><strong>Paso 1:</strong> Identifica con qué se asocia cada partícula.</p>
+      <ul>
+        <li><strong>Protón</strong> → carga positiva en el núcleo. <em>Da identidad al elemento</em> (a) y <em>determina su número atómico</em> (g) → <strong>1ag</strong>.</li>
+        <li><strong>Neutrón</strong> → masa pero sin carga (c); si varía su número da los <em>isótopos</em> (b) → <strong>2bc</strong>.</li>
+        <li><strong>Electrón</strong> → distribuido en <em>niveles de energía</em> (d) y <em>forma enlaces químicos</em> (e) → <strong>3de</strong>.</li>
+      </ul>
+      <p><strong>Combinación:</strong> 1ag, 2bc, 3de.</p>`
+  },
+  {
+    id: 26, area: "qui",
+    stem: "Complete: <em>«En el modelo atómico de Bohr… cuando un electrón está en estado basal y gana fotones pasa a ____ y cuando libera fotones pasa a ____ quedando más cerca del núcleo.»</em>",
+    options: [
+      "ganar energía — perder energía",
+      "perder energía — ganar energía",
+      "un nivel de energía menor — un nivel de energía mayor",
+      "un nivel de energía mayor — un nivel de energía menor"
+    ],
+    answer: 3,
+    scaffold: `<p><strong>Paso 1:</strong> En el modelo de Bohr, los electrones ocupan <strong>niveles de energía</strong> definidos.</p>
+      <p><strong>Paso 2:</strong> La pregunta pide completar con <em>niveles</em>, no con energía abstracta. Por eso descartamos A y B.</p>
+      <p><strong>Paso 3:</strong> Si <strong>gana</strong> fotones (absorbe energía) → sube a un <strong>nivel mayor</strong>. Si <strong>libera</strong> fotones (pierde energía) → baja a un <strong>nivel menor</strong>, más cerca del núcleo.</p>`
+  },
+  {
+    id: 27, area: "qui",
+    stem: "Complete: <em>«El ____ es un elemento que pertenece al grupo de los gases nobles, los cuales no reaccionan con otros elementos porque… su valencia química cumple con ____, dándole mayor estabilidad al átomo.»</em>",
+    options: [
+      "neón — la regla de Hund",
+      "hidrógeno — el principio de exclusión de Pauli",
+      "hidrógeno — el principio de incertidumbre de Heisenberg",
+      "neón — la regla del Octeto"
+    ],
+    answer: 3,
+    scaffold: `<p><strong>Paso 1:</strong> ¿Cuál es un gas noble? El <strong>neón</strong> (grupo 18). El hidrógeno NO es gas noble.</p>
+      <p><strong>Paso 2:</strong> Los gases nobles tienen <strong>8 electrones</strong> de valencia (excepto el helio) → cumplen la <strong>regla del Octeto</strong>.</p>
+      <ul>
+        <li>Regla de Hund → llenado de orbitales degenerados.</li>
+        <li>Principio de Pauli → dos electrones por orbital con espines opuestos.</li>
+        <li>Heisenberg → incertidumbre posición/momento.</li>
+      </ul>
+      <p><strong>Combinación:</strong> neón + regla del Octeto.</p>`
+  },
+  {
+    id: 28, area: "qui",
+    stem: "Complete: <em>«El Zn y el Fe son ____ que se caracterizan por tener una configuración electrónica en el subnivel ____ incompleta.»</em>",
+    options: ["metales de transición — d", "metaloides — f", "metales de transición — p", "metaloides — s"],
+    answer: 0,
+    scaffold: `<p><strong>Paso 1:</strong> Ubica al Zn (zinc) y al Fe (hierro) en la tabla periódica → bloque central → <strong>metales de transición</strong>.</p>
+      <p><strong>Paso 2:</strong> Los metales de transición se caracterizan por llenar el subnivel <strong>d</strong> (que tiene 5 orbitales y hasta 10 electrones).</p>
+      <p>Ej.: Fe → [Ar] 3d⁶ 4s², Zn → [Ar] 3d¹⁰ 4s². Ambos tienen subnivel <strong>d</strong> con electrones (en el caso del Fe, incompleto).</p>`
+  },
+  {
+    id: 29, area: "qui",
+    stem: "En la gráfica de calentamiento del agua (T vs t), identifique los cambios de estado en los segmentos <strong>A–B</strong>, <strong>C–D</strong> y <strong>E–F</strong>.",
+    extraHTML: `<div style="text-align:center;margin:8px 0 14px;">
+      <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;background:#fafbfc;border:1px solid #e6e8ec;border-radius:8px;">
+        <line x1="40" y1="180" x2="310" y2="180" stroke="#999" stroke-width="1"/>
+        <line x1="40" y1="20" x2="40" y2="180" stroke="#999" stroke-width="1"/>
+        <text x="175" y="196" font-size="10" text-anchor="middle" fill="#555">tiempo (s)</text>
+        <text x="14" y="100" font-size="10" text-anchor="middle" fill="#555" transform="rotate(-90 14 100)">T (°C)</text>
+        <!-- Curve: A(40,170) → B(90,140) plateau B-C → D(195,60) plateau D-E → F(305,30) -->
+        <polyline points="40,170 90,140 140,140 195,60 250,60 305,30" fill="none" stroke="#a8324a" stroke-width="2.2"/>
+        <g font-size="10" fill="#222" font-weight="bold">
+          <circle cx="40" cy="170" r="3" fill="#a8324a"/><text x="36" y="164" text-anchor="end">A</text>
+          <circle cx="90" cy="140" r="3" fill="#a8324a"/><text x="86" y="135" text-anchor="end">B</text>
+          <circle cx="140" cy="140" r="3" fill="#a8324a"/><text x="143" y="135">C</text>
+          <circle cx="195" cy="60" r="3" fill="#a8324a"/><text x="191" y="55" text-anchor="end">D</text>
+          <circle cx="250" cy="60" r="3" fill="#a8324a"/><text x="253" y="55">E</text>
+          <circle cx="305" cy="60" r="3" fill="#a8324a" /><text x="301" y="50" text-anchor="end">F</text>
+        </g>
+        <g font-size="9" fill="#777">
+          <text x="40" y="192" text-anchor="middle">0</text>
+          <text x="115" y="192" text-anchor="middle">40</text>
+          <text x="195" y="192" text-anchor="middle">80</text>
+          <text x="305" y="192" text-anchor="middle">150</text>
+          <text x="36" y="174" text-anchor="end">−50</text>
+          <text x="36" y="143" text-anchor="end">0</text>
+          <text x="36" y="63" text-anchor="end">100</text>
+        </g>
+      </svg>
+    </div>`,
+    options: ["Ebullición, gaseoso y sólido", "Fusión, sólido y líquido", "Gaseoso, ebullición y fusión", "Sólido, líquido y gaseoso"],
+    answer: 3,
+    scaffold: `<p><strong>Paso 1:</strong> Identifica las mesetas (donde T no cambia) → ahí ocurre el <em>cambio de estado</em>:</p>
+      <ul>
+        <li><strong>B–C</strong> (a 0 °C): fusión (sólido→líquido).</li>
+        <li><strong>D–E</strong> (a 100 °C): ebullición (líquido→gas).</li>
+      </ul>
+      <p><strong>Paso 2:</strong> En las pendientes la sustancia <em>solo se calienta</em> en un mismo estado:</p>
+      <ul>
+        <li><strong>A–B</strong> (de −50 a 0 °C): hielo calentándose → estado <strong>sólido</strong>.</li>
+        <li><strong>C–D</strong> (de 0 a 100 °C): agua calentándose → estado <strong>líquido</strong>.</li>
+        <li><strong>E–F</strong> (arriba de 100 °C): vapor calentándose → estado <strong>gaseoso</strong>.</li>
+      </ul>
+      <p><strong>Respuesta:</strong> sólido, líquido, gaseoso.</p>`
+  },
+  {
+    id: 30, area: "qui",
+    stem: "¿En qué estado de la materia las sustancias pueden fluir por un conducto, tienen <strong>expansión limitada</strong> y pueden tomar la forma del recipiente?",
+    options: ["Gaseoso", "Líquido", "Plasma", "Sólido"],
+    answer: 1,
+    scaffold: `<p>Compara las propiedades:</p>
+      <ul>
+        <li><strong>Sólido</strong>: forma y volumen propios → ✗ no toma la forma del recipiente.</li>
+        <li><strong>Gaseoso</strong>: fluye, pero <em>se expande sin límite</em> → ✗.</li>
+        <li><strong>Plasma</strong>: gas ionizado a muy alta T → ✗.</li>
+        <li><strong>Líquido</strong>: fluye, <em>volumen fijo</em> (expansión limitada) y toma la forma del recipiente → ✓.</li>
+      </ul>`
+  },
+  {
+    id: 31, area: "qui",
+    stem: "Las disoluciones son mezclas homogéneas compuestas por un:",
+    options: ["soluto y un solvente", "disoluto y un soluto", "solvente y un disolvente", "soluto y una disolución"],
+    answer: 0,
+    scaffold: `<p>Una disolución tiene dos componentes:</p>
+      <ul>
+        <li><strong>Soluto</strong> → la sustancia que se disuelve (la que está en menor cantidad).</li>
+        <li><strong>Solvente</strong> (o disolvente) → la sustancia que disuelve (en mayor cantidad).</li>
+      </ul>
+      <p>Las otras opciones repiten el mismo término o usan palabras inexistentes (ej. "disoluto").</p>`
+  },
+  {
+    id: 32, area: "qui",
+    stem: "Complete: <em>«Un ____ es una sustancia pura que al ____ por métodos químicos da lugar a dos o más elementos unidos químicamente en una proporción constante.»</em>",
+    options: ["átomo — mezclarse", "compuesto — descomponerse", "ion — descomponerse", "metal — mezclarse"],
+    answer: 1,
+    scaffold: `<p><strong>Paso 1:</strong> "Sustancia pura formada por dos o más elementos en proporción constante" = definición de <strong>compuesto</strong>.</p>
+      <p><strong>Paso 2:</strong> Un compuesto se separa solo mediante <strong>descomposición química</strong> (no por mezcla).</p>
+      <p><strong>Paso 3:</strong> Átomo es una sola unidad; ion tiene carga; metal no es general.</p>`
+  },
+  {
+    id: 33, area: "qui",
+    stem: "Determine quién es el <strong>agente oxidante</strong> en la reacción: Cu + AgNO₃ → Ag + Cu(NO₃)₂",
+    options: ["Cu", "O⁻²", "N⁺⁵", "Ag⁺"],
+    answer: 3,
+    scaffold: `<p><strong>Paso 1:</strong> Asigna estados de oxidación:</p>
+      <ul>
+        <li>Cu: 0 → +2 (en Cu(NO₃)₂) → <strong>se oxida</strong>, pierde e⁻.</li>
+        <li>Ag: +1 (en AgNO₃) → 0 (Ag metálica) → <strong>se reduce</strong>, gana e⁻.</li>
+      </ul>
+      <p><strong>Paso 2:</strong> El <strong>agente oxidante</strong> es la especie que <em>se reduce</em> (provoca la oxidación del otro).</p>
+      <p><strong>Paso 3:</strong> Quien se redujo fue la Ag⁺ → es el agente oxidante.</p>`
+  },
+  {
+    id: 34, area: "qui",
+    stem: "¿Qué elemento <strong>se oxida</strong> en la reacción? HNO₃ + HBr → Br₂ + NO + H₂O",
+    options: ["O", "H", "Br", "N"],
+    answer: 2,
+    scaffold: `<p><strong>Paso 1:</strong> Asigna estados de oxidación a los elementos que cambian:</p>
+      <ul>
+        <li><strong>Br</strong>: −1 (en HBr) → 0 (en Br₂) → <strong>se oxida</strong> (sube su número de oxidación).</li>
+        <li><strong>N</strong>: +5 (en HNO₃) → +2 (en NO) → se reduce.</li>
+        <li>H y O no cambian su número de oxidación.</li>
+      </ul>
+      <p><strong>Recuerda:</strong> oxidarse = perder electrones = subir el número de oxidación.</p>`
+  },
+  {
+    id: 35, area: "qui",
+    stem: "¿Cuáles son los compuestos resultantes en la <strong>neutralización</strong> entre HNO₃ y NaOH?",
+    options: ["HNO₃ y O", "N y H₂O", "NaNO₃ y H₂O", "NO₃ y H₂"],
+    answer: 2,
+    scaffold: `<p><strong>Regla general:</strong> ácido + base → <strong>sal + agua</strong>.</p>
+      <p><strong>Paso 1:</strong> El H⁺ del ácido (HNO₃) se une al OH⁻ de la base → forma H₂O.</p>
+      <p><strong>Paso 2:</strong> El catión de la base (Na⁺) se une al anión del ácido (NO₃⁻) → forma la sal NaNO₃.</p>
+      <p><strong>Ecuación:</strong> HNO₃ + NaOH → NaNO₃ + H₂O.</p>`
+  },
+  {
+    id: 36, area: "qui",
+    stem: "¿Cuál de las siguientes reacciones es de un <strong>par ácido-base conjugado</strong>?",
+    options: [
+      "HNO₂(ac) + H₂O(l) ⇌ H₃O⁺(ac) + NO₂⁻(ac)",
+      "CO₂(g) + 2 NaOH(ac) → Na₂CO₃(ac) + H₂O(l)",
+      "Mn₂O₇(l) + H₂O(l) → 2 HMnO₄(ac)",
+      "N₂O₅(g) + H₂O(l) ⇌ 2 HNO₃(ac)"
+    ],
+    answer: 0,
+    scaffold: `<p><strong>Paso 1:</strong> Un par <em>ácido–base conjugado</em> aparece en una reacción <strong>reversible</strong> donde el ácido cede un H⁺ a la base.</p>
+      <p><strong>Paso 2:</strong> Analiza la opción A:</p>
+      <ul>
+        <li>HNO₂ (ácido) cede H⁺ → NO₂⁻ (su <em>base conjugada</em>).</li>
+        <li>H₂O (base) recibe H⁺ → H₃O⁺ (su <em>ácido conjugado</em>).</li>
+      </ul>
+      <p>Hay <strong>dos pares conjugados</strong> y la flecha es doble (⇌). Las opciones B, C y D son reacciones de óxidos con agua, no transferencia de H⁺.</p>`
+  },
+  {
+    id: 37, area: "qui",
+    stem: "Identifique la sustancia <strong>ácida</strong> según su ubicación en la escala de pH (0–14).",
+    extraHTML: `<div style="margin:8px 0 14px;">
+      <div style="display:flex;height:18px;border-radius:6px;overflow:hidden;font-size:0;">
+        <div style="flex:1;background:#d62828"></div><div style="flex:1;background:#e85d3b"></div>
+        <div style="flex:1;background:#f3a93b"></div><div style="flex:1;background:#f5d245"></div>
+        <div style="flex:1;background:#cde355"></div><div style="flex:1;background:#7ec850"></div>
+        <div style="flex:1;background:#3aa66b"></div><div style="flex:1;background:#2c8a8a"></div>
+        <div style="flex:1;background:#2c6e9c"></div><div style="flex:1;background:#3552a4"></div>
+        <div style="flex:1;background:#5a3aa4"></div><div style="flex:1;background:#7a2da4"></div>
+        <div style="flex:1;background:#94209c"></div><div style="flex:1;background:#681565"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:#5c6470;margin-top:4px;">
+        <span>0</span><span>2.9 Refresco</span><span>7 Agua</span><span>7.4 Sangre</span><span>11 Amoniaco</span><span>14</span>
+      </div>
+    </div>`,
+    options: ["Agua", "Amoniaco", "Refresco", "Sangre"],
+    answer: 2,
+    scaffold: `<p><strong>Recuerda:</strong></p>
+      <ul>
+        <li>pH < 7 → <strong>ácido</strong>.</li>
+        <li>pH = 7 → neutro.</li>
+        <li>pH > 7 → básico (alcalino).</li>
+      </ul>
+      <p>Refresco = 2.9 (ácido) ✓ — Agua = 7 (neutro) — Sangre = 7.4 (ligeramente básica) — Amoniaco = 11 (básico).</p>`
+  },
+  {
+    id: 38, area: "qui",
+    stem: "Complete: <em>«El enlace metálico se da entre elementos metálicos, el enlace covalente se da entre elementos ____, mientras que el enlace iónico se lleva a cabo cuando existe la combinación ____.»</em>",
+    options: [
+      "no metálicos — de un metal con un no metal",
+      "metálicos — entre no metales",
+      "no metálicos — de metales",
+      "metálicos — de un metal con un no metal"
+    ],
+    answer: 0,
+    scaffold: `<p>Reglas básicas de los enlaces:</p>
+      <ul>
+        <li><strong>Metálico</strong>: metal + metal.</li>
+        <li><strong>Covalente</strong>: <em>no metal + no metal</em> (comparten electrones).</li>
+        <li><strong>Iónico</strong>: <em>metal + no metal</em> (transfieren electrones).</li>
+      </ul>
+      <p><strong>Combinación:</strong> no metálicos — de un metal con un no metal.</p>`
+  },
+  {
+    id: 39, area: "qui",
+    stem: "Relacione los tipos de enlaces con sus características.",
+    table: {
+      headers: ["Tipo de enlace", "Característica"],
+      rows: [
+        ["1. Covalente", "a. No son solubles en agua"],
+        ["2. Iónico",    "b. La diferencia de electronegatividad es > 1.9"],
+        ["3. Metálico",  "c. Puntos de fusión altos"],
+        ["",             "d. Forman aleaciones"],
+        ["",             "e. Forman una nube electrónica"],
+        ["",             "f. Se forman entre dos no metales"],
+        ["",             "g. Forman iones"]
+      ]
+    },
+    options: ["1ad, 2bf, 3cg", "1af, 2cg, 3de", "1ag, 2bc, 3ef", "1bc, 2de, 3fg"],
+    answer: 1,
+    scaffold: `<p><strong>Paso 1:</strong> Asocia cada enlace con sus rasgos clave:</p>
+      <ul>
+        <li><strong>Covalente</strong> → entre no metales (f); muchos son no solubles en agua (a) → <strong>1af</strong>.</li>
+        <li><strong>Iónico</strong> → puntos de fusión altos (c); forman iones (g) → <strong>2cg</strong>.</li>
+        <li><strong>Metálico</strong> → forman aleaciones (d) y nube electrónica (e) → <strong>3de</strong>.</li>
+      </ul>
+      <p><strong>Combinación:</strong> 1af, 2cg, 3de.</p>`
+  },
+  {
+    id: 40, area: "qui",
+    stem: "¿Cuántos moles de nitrógeno hay en un tanque de 40 L a 50 atm y 298 K? (R = 0.0821 L·atm/mol·K)",
+    options: ["0.01 mol", "81.74 mol", "388.48 mol", "489.96 mol"],
+    answer: 1,
+    scaffold: `<p><strong>Paso 1:</strong> Usa la ley de los gases ideales: <strong>PV = nRT</strong> → <em>n = PV / (R·T)</em>.</p>
+      <p><strong>Paso 2:</strong> Sustituye los valores:</p>
+      <ul>
+        <li>P = 50 atm</li>
+        <li>V = 40 L</li>
+        <li>R = 0.0821 L·atm/mol·K</li>
+        <li>T = 298 K</li>
+      </ul>
+      <p><strong>Paso 3:</strong> n = (50 × 40) / (0.0821 × 298) = 2000 / 24.4658 ≈ <strong>81.74 mol</strong>.</p>`
+  },
+  {
+    id: 41, area: "qui",
+    stem: "Relacione el grupo funcional con su estructura.",
+    table: {
+      headers: ["Grupo funcional", "Estructura"],
+      rows: [
+        ["1. Carbonilo",       "a. R–O–H (hidroxilo simple)"],
+        ["2. Carboxilo",       "b. R–O–R' (éter)"],
+        ["3. Hidroxilo",       "c. R–CO–H (aldehído)"],
+        ["4. Alcoxi (ariloxi)","d. R₁–CO–R₂ (cetona)"],
+        ["",                   "e. R–COOH (ácido carboxílico)"]
+      ]
+    },
+    options: ["1b, 2a, 3d, 4b", "1c, 2e, 3a, 4b", "1e, 2a, 3b, 4d", "1e, 2c, 3d, 4a"],
+    answer: 1,
+    scaffold: `<p>Asocia cada grupo con su estructura:</p>
+      <ul>
+        <li><strong>Carbonilo</strong> (C=O) → presente en aldehído R–CO–H (c).</li>
+        <li><strong>Carboxilo</strong> → R–COOH (e), el grupo del ácido carboxílico.</li>
+        <li><strong>Hidroxilo</strong> → R–OH (a).</li>
+        <li><strong>Alcoxi / ariloxi</strong> → R–O–R' (b), típico del éter.</li>
+      </ul>
+      <p><strong>Combinación:</strong> 1c, 2e, 3a, 4b.</p>`
+  },
+  {
+    id: 42, area: "qui",
+    stem: "¿A qué grupo funcional pertenece el <strong>propanal</strong>?",
+    options: ["Alcohol", "Aldehído", "Éster", "Éter"],
+    answer: 1,
+    scaffold: `<p><strong>Paso 1:</strong> Fíjate en la terminación del nombre:</p>
+      <ul>
+        <li>-<strong>al</strong> → aldehído</li>
+        <li>-ol → alcohol</li>
+        <li>-ona → cetona</li>
+        <li>-oico → ácido carboxílico</li>
+      </ul>
+      <p><strong>Paso 2:</strong> "Propan<strong>al</strong>" termina en "-al" → es un <strong>aldehído</strong> (CH₃–CH₂–CHO).</p>`
+  },
+
+  // ===== FÍSICA =====
+  {
+    id: 43, area: "fis",
+    stem: "¿Cuál es la velocidad de una pelota si después de ser lanzada en 5 s está a 35 m de distancia?",
+    options: ["2.5 m/s", "5.0 m/s", "7.0 m/s", "10.5 m/s"],
+    answer: 2,
+    scaffold: `<p><strong>Paso 1:</strong> Identifica la fórmula: <strong>v = d / t</strong>.</p>
+      <p><strong>Paso 2:</strong> Sustituye los datos:</p>
+      <ul>
+        <li>d = 35 m</li>
+        <li>t = 5 s</li>
+      </ul>
+      <p><strong>Paso 3:</strong> v = 35 / 5 = <strong>7.0 m/s</strong>.</p>`
+  },
+  {
+    id: 44, area: "fis",
+    stem: "¿Cuál es la aceleración de una motocicleta que pasa de 25 m/s a 35 m/s en 10 s?",
+    options: ["1 m/s²", "2 m/s²", "4 m/s²", "5 m/s²"],
+    answer: 0,
+    scaffold: `<p><strong>Paso 1:</strong> Fórmula de aceleración: <strong>a = (v_f − v_i) / t</strong>.</p>
+      <p><strong>Paso 2:</strong> Sustituye:</p>
+      <ul>
+        <li>v_f = 35 m/s</li>
+        <li>v_i = 25 m/s</li>
+        <li>t = 10 s</li>
+      </ul>
+      <p><strong>Paso 3:</strong> a = (35 − 25) / 10 = 10 / 10 = <strong>1 m/s²</strong>.</p>`
+  },
+  {
+    id: 45, area: "fis",
+    stem: "Un cuerpo de 50 kg pasa de 15 m/s a 35 m/s en 5 s. ¿Cuál es su <strong>fuerza neta</strong>?",
+    options: ["50 N", "100 N", "200 N", "250 N"],
+    answer: 2,
+    scaffold: `<p><strong>Paso 1:</strong> Aplica la 2.ª ley de Newton: <strong>F = m · a</strong>.</p>
+      <p><strong>Paso 2:</strong> Calcula primero la aceleración:</p>
+      <p>a = (35 − 15) / 5 = 20 / 5 = 4 m/s².</p>
+      <p><strong>Paso 3:</strong> Sustituye en F = m · a:</p>
+      <p>F = 50 kg × 4 m/s² = <strong>200 N</strong>.</p>`
+  },
+  {
+    id: 46, area: "fis",
+    stem: "¿Qué aceleración tendrá una persona de 90 kg si recibe un empuje de 18 N?",
+    options: ["0.2 m/s²", "1.8 m/s²", "5.9 m/s²", "7.2 m/s²"],
+    answer: 0,
+    scaffold: `<p><strong>Paso 1:</strong> Despeja "a" de F = m · a → <strong>a = F / m</strong>.</p>
+      <p><strong>Paso 2:</strong> Sustituye:</p>
+      <ul>
+        <li>F = 18 N</li>
+        <li>m = 90 kg</li>
+      </ul>
+      <p><strong>Paso 3:</strong> a = 18 / 90 = <strong>0.2 m/s²</strong>.</p>`
+  },
+  {
+    id: 47, area: "fis",
+    stem: "¿Cuál es la masa de un cuerpo cuyo peso es de 1 800.00 N? (g = 9.81 m/s²)",
+    options: ["54.00 kg", "83.67 N", "183.48 kg", "200.00 N"],
+    answer: 2,
+    scaffold: `<p><strong>Paso 1:</strong> Recuerda que <strong>P = m · g</strong>, despeja: <strong>m = P / g</strong>.</p>
+      <p><strong>Paso 2:</strong> Sustituye:</p>
+      <ul>
+        <li>P = 1 800 N</li>
+        <li>g = 9.81 m/s²</li>
+      </ul>
+      <p><strong>Paso 3:</strong> m = 1 800 / 9.81 ≈ <strong>183.48 kg</strong>.</p>
+      <p><strong>Tip:</strong> descarta las opciones cuya unidad sea N (esas son fuerzas, no masas).</p>`
+  },
+  {
+    id: 48, area: "fis",
+    stem: "Cuando decimos que los planetas siguen <strong>trayectorias elípticas</strong> en las que el Sol se encuentra en uno de sus focos, nos referimos a la ley de:",
+    options: ["las áreas", "las órbitas", "los periodos", "los sistemas"],
+    answer: 1,
+    scaffold: `<p>Las tres leyes de Kepler:</p>
+      <ul>
+        <li><strong>1.ª – Órbitas:</strong> los planetas describen elipses con el Sol en uno de los focos.</li>
+        <li><strong>2.ª – Áreas:</strong> el radio vector barre áreas iguales en tiempos iguales.</li>
+        <li><strong>3.ª – Periodos:</strong> T² ∝ a³ (relación entre periodo y semieje mayor).</li>
+      </ul>
+      <p>El enunciado describe la <strong>1.ª ley</strong> → ley de las <strong>órbitas</strong>.</p>`
+  },
+  {
+    id: 49, area: "fis",
+    stem: "Al interior de un cuerpo sólido, la única forma de transferencia de calor es por:",
+    options: ["conducción", "convección", "propagación", "radiación"],
+    answer: 0,
+    scaffold: `<p>Las tres formas de transferencia de calor:</p>
+      <ul>
+        <li><strong>Conducción:</strong> contacto directo entre partículas. Es la única dentro de los <em>sólidos</em>.</li>
+        <li><strong>Convección:</strong> ocurre en fluidos (líquidos y gases) por movimiento de masa.</li>
+        <li><strong>Radiación:</strong> a través de ondas electromagnéticas, sin medio material.</li>
+      </ul>
+      <p>"Propagación" no es un mecanismo formal de transferencia de calor.</p>`
+  },
+  {
+    id: 50, area: "fis",
+    stem: "Complete: <em>«La ____ indica qué tan caliente o fría es una sustancia… El ____ es energía en tránsito y siempre fluye de cuerpos de mayor temperatura a los de menor temperatura.»</em>",
+    options: [
+      "entropía — calor específico",
+      "dilatación térmica — calor",
+      "entalpía — calor específico",
+      "temperatura — calor"
+    ],
+    answer: 3,
+    scaffold: `<p><strong>Paso 1:</strong> "Qué tan caliente o fría es una sustancia" → es la <strong>temperatura</strong>.</p>
+      <p><strong>Paso 2:</strong> "Energía en tránsito que fluye de mayor a menor temperatura" → es el <strong>calor</strong>.</p>
+      <p>Descarta opciones: entropía es desorden; dilatación es cambio de tamaño; entalpía es energía total a P constante.</p>`
+  },
+  {
+    id: 51, area: "fis",
+    stem: "Complete: <em>«En un sistema ____ no existe intercambio de materia ni ____ con otro sistema.»</em>",
+    options: ["abierto — energía", "abierto — temperatura", "aislado — energía", "aislado — temperatura"],
+    answer: 2,
+    scaffold: `<p>Tipos de sistemas termodinámicos:</p>
+      <ul>
+        <li><strong>Abierto:</strong> intercambia materia y energía (ej. olla destapada).</li>
+        <li><strong>Cerrado:</strong> intercambia energía pero no materia (ej. olla tapada).</li>
+        <li><strong>Aislado:</strong> no intercambia ni materia ni <em>energía</em> (ej. termo ideal).</li>
+      </ul>
+      <p>Lo que se intercambia es <em>energía</em>, no temperatura (la temperatura es una propiedad, no algo que "fluye" como tal).</p>`
+  },
+  {
+    id: 52, area: "fis",
+    stem: "¿A qué ley de la termodinámica se refiere? <em>«El calor absorbido o cedido por un sistema siempre será igual a la suma del trabajo realizado y el cambio de energía interna.»</em>",
+    options: ["Cero", "Primera", "Segunda", "Tercera"],
+    answer: 1,
+    scaffold: `<p>Las leyes de la termodinámica:</p>
+      <ul>
+        <li><strong>Ley cero:</strong> equilibrio térmico (si A = B y B = C, entonces A = C).</li>
+        <li><strong>1.ª ley:</strong> Q = W + ΔU (conservación de la energía).</li>
+        <li><strong>2.ª ley:</strong> la entropía del universo siempre aumenta.</li>
+        <li><strong>3.ª ley:</strong> es imposible alcanzar el cero absoluto.</li>
+      </ul>
+      <p>El enunciado es exactamente <strong>Q = W + ΔU</strong> → <strong>Primera ley</strong>.</p>`
+  },
+  {
+    id: 53, area: "fis",
+    stem: "Una muestra de helio ocupa 500 mL a 300 K. ¿A qué temperatura ocupará 700 mL si la presión no cambia?",
+    options: ["180 K", "350 K", "420 K", "580 K"],
+    answer: 2,
+    scaffold: `<p><strong>Paso 1:</strong> Como P es constante, aplica la <strong>ley de Charles</strong>: V₁/T₁ = V₂/T₂.</p>
+      <p><strong>Paso 2:</strong> Despeja T₂: <strong>T₂ = T₁ · V₂ / V₁</strong>.</p>
+      <p><strong>Paso 3:</strong> Sustituye:</p>
+      <p>T₂ = 300 × (700 / 500) = 300 × 1.4 = <strong>420 K</strong>.</p>`
+  },
+  {
+    id: 54, area: "fis",
+    stem: "Un gas ocupa 175.0 cm³ a 7.0 atm. ¿Cuál será el volumen si la presión <strong>aumenta 2.0 atm</strong>?",
+    options: ["15.9 cm³", "56.8 cm³", "80.5 cm³", "136.1 cm³"],
+    answer: 3,
+    scaffold: `<p><strong>Paso 1:</strong> A T constante usa la <strong>ley de Boyle</strong>: P₁V₁ = P₂V₂.</p>
+      <p><strong>Paso 2:</strong> Calcula la nueva presión: P₂ = 7.0 + 2.0 = 9.0 atm.</p>
+      <p><strong>Paso 3:</strong> Despeja V₂ = (P₁ · V₁) / P₂:</p>
+      <p>V₂ = (7.0 × 175.0) / 9.0 = 1 225 / 9 ≈ <strong>136.1 cm³</strong>.</p>
+      <p><strong>Lógica:</strong> a mayor P, menor V (proporción inversa).</p>`
+  },
+  {
+    id: 55, area: "fis",
+    stem: "Si a un resorte se le coloca una masa de 5.00 kg, este se deforma 0.70 m. Determine la constante <strong>k</strong> del resorte (N/m). (g = 9.81 m/s²)",
+    options: ["12.04", "28.35", "70.07", "98.87"],
+    answer: 2,
+    scaffold: `<p><strong>Paso 1:</strong> Ley de Hooke: <strong>F = k · x</strong>, despeja <strong>k = F / x</strong>.</p>
+      <p><strong>Paso 2:</strong> La fuerza es el peso: F = m · g = 5.00 × 9.81 = 49.05 N.</p>
+      <p><strong>Paso 3:</strong> k = 49.05 / 0.70 ≈ <strong>70.07 N/m</strong>.</p>`
+  },
+  {
+    id: 56, area: "fis",
+    stem: "Calcule el tiempo que tardará en llenarse un tanque de 11 000.00 L al suministrarle un flujo de 30.00 L/s.",
+    options: ["0.27 s", "0.33 s", "330.54 s", "366.66 s"],
+    answer: 3,
+    scaffold: `<p><strong>Paso 1:</strong> Flujo volumétrico: <strong>Q = V / t</strong>, despeja <strong>t = V / Q</strong>.</p>
+      <p><strong>Paso 2:</strong> Sustituye:</p>
+      <ul>
+        <li>V = 11 000 L</li>
+        <li>Q = 30 L/s</li>
+      </ul>
+      <p><strong>Paso 3:</strong> t = 11 000 / 30 ≈ <strong>366.66 s</strong>.</p>`
+  },
+  {
+    id: 57, area: "fis",
+    stem: "Un cuerpo desplaza 3 m³ de agua al sumergirse. ¿Cuál es el <strong>empuje</strong> sobre el cuerpo? (g = 9.81 m/s², ρ = 1 000 kg/m³)",
+    options: ["1 268 N", "3 270 N", "12 832 N", "29 430 N"],
+    answer: 3,
+    scaffold: `<p><strong>Paso 1:</strong> Principio de Arquímedes: <strong>E = ρ · V · g</strong>.</p>
+      <p><strong>Paso 2:</strong> Sustituye:</p>
+      <ul>
+        <li>ρ = 1 000 kg/m³</li>
+        <li>V = 3 m³</li>
+        <li>g = 9.81 m/s²</li>
+      </ul>
+      <p><strong>Paso 3:</strong> E = 1 000 × 3 × 9.81 = <strong>29 430 N</strong>.</p>`
+  },
+  {
+    id: 58, area: "fis",
+    stem: "Determine la fuerza eléctrica entre las cargas q₁ = 1.5 × 10⁻⁵ C y q₂ = 2.3 × 10⁻⁴ C separadas 10 m. (k = 9 × 10⁹ N·m²/C²)",
+    options: ["0.031 N", "0.310 N", "3.10 N", "31.31 N"],
+    answer: 1,
+    scaffold: `<p><strong>Paso 1:</strong> Ley de Coulomb: <strong>F = k · q₁ · q₂ / r²</strong>.</p>
+      <p><strong>Paso 2:</strong> Calcula el producto de las cargas:</p>
+      <p>q₁ · q₂ = (1.5 × 10⁻⁵)(2.3 × 10⁻⁴) = 3.45 × 10⁻⁹ C².</p>
+      <p><strong>Paso 3:</strong> Multiplica por k:</p>
+      <p>9 × 10⁹ × 3.45 × 10⁻⁹ = 31.05.</p>
+      <p><strong>Paso 4:</strong> Divide entre r² = 100:</p>
+      <p>F = 31.05 / 100 = <strong>0.310 N</strong>.</p>`
+  },
+  {
+    id: 59, area: "fis",
+    stem: "Determine la potencia de una resistencia de 2 000.00 Ω por la que circula una corriente de 1.50 A.",
+    options: ["1.33 W", "3.00 W", "3 000.00 W", "4 500.00 W"],
+    answer: 3,
+    scaffold: `<p><strong>Paso 1:</strong> Fórmula de potencia eléctrica: <strong>P = I² · R</strong>.</p>
+      <p><strong>Paso 2:</strong> Sustituye:</p>
+      <ul>
+        <li>I = 1.50 A → I² = 2.25 A²</li>
+        <li>R = 2 000 Ω</li>
+      </ul>
+      <p><strong>Paso 3:</strong> P = 2.25 × 2 000 = <strong>4 500 W</strong>.</p>
+      <p><strong>Tip:</strong> la unidad correcta de potencia es el watt (W), no el volt.</p>`
+  },
+  {
+    id: 60, area: "fis",
+    stem: "Un rayo de luz pasa al vidrio con un ángulo incidente de 53° y se refracta a 17.5°. ¿Cuál es el índice de refracción del vidrio? (n_aire = 1, sin 53° = 0.79, sin 17.5° = 0.30)",
+    options: ["0.49", "1.09", "1.54", "2.63"],
+    answer: 3,
+    scaffold: `<p><strong>Paso 1:</strong> Ley de Snell: <strong>n₁ · sen(θ₁) = n₂ · sen(θ₂)</strong>.</p>
+      <p><strong>Paso 2:</strong> Despeja n₂ (vidrio): <strong>n₂ = n₁ · sen(θ₁) / sen(θ₂)</strong>.</p>
+      <p><strong>Paso 3:</strong> Sustituye:</p>
+      <ul>
+        <li>n₁ = 1 (aire)</li>
+        <li>sen 53° = 0.79</li>
+        <li>sen 17.5° = 0.30</li>
+      </ul>
+      <p><strong>Paso 4:</strong> n₂ = (1 × 0.79) / 0.30 = 0.79 / 0.30 ≈ <strong>2.63</strong>.</p>`
+  }
+];
+
+const exam = document.getElementById('exam');
+const progressBar = document.getElementById('progressBar');
+const progressText = document.getElementById('progressText');
+const scoreText = document.getElementById('scoreText');
+const homeView = document.getElementById('homeView');
+const subjectView = document.getElementById('subjectView');
+const subjectHeader = document.getElementById('subjectHeader');
+const theoryView = document.getElementById('theoryView');
+const theoryHeader = document.getElementById('theoryHeader');
+const theoryContent = document.getElementById('theoryContent');
+const theoryCTA = document.getElementById('theoryCTA');
+const glossaryView = document.getElementById('glossaryView');
+const glossaryHeader = document.getElementById('glossaryHeader');
+const glossaryList = document.getElementById('glossaryList');
+const glossaryCTA = document.getElementById('glossaryCTA');
+const glossarySearch = document.getElementById('glossarySearch');
+const topHeader = document.getElementById('topHeader');
+const topTitle = document.getElementById('topTitle');
+const topSubtitle = document.getElementById('topSubtitle');
+const backBtn = document.getElementById('backBtn');
+const progressArea = document.getElementById('progressArea');
+
+const SUBJECT_MODES = ['bio-mode', 'geo-mode', 'qui-mode', 'fis-mode'];
+
+const SUBJECT_INFO = {
+  bio: {
+    name: "Biología",
+    icon: "🧬",
+    desc: "Origen de la vida, biomoléculas, clasificación taxonómica, organelos celulares, respiración, fotosíntesis, mitosis, comunicación celular, genética, evolución, ecología y relaciones interespecíficas.",
+    range: "Preguntas 1 – 14"
+  },
+  geo: {
+    name: "Geografía",
+    icon: "🌎",
+    desc: "Elementos cartográficos, SIG, erosión, recursos naturales, fenómenos naturales, contaminación, climas, demografía, riesgos geológicos y zonas marítimas de México.",
+    range: "Preguntas 15 – 24"
+  },
+  qui: {
+    name: "Química",
+    icon: "⚗️",
+    desc: "Partículas subatómicas, modelo atómico de Bohr, gases nobles y regla del octeto, metales de transición, estados de la materia, disoluciones, compuestos, redox, neutralización, ácido-base conjugado, pH, enlaces químicos, gases ideales y grupos funcionales orgánicos.",
+    range: "Preguntas 25 – 42"
+  },
+  fis: {
+    name: "Física",
+    icon: "⚛️",
+    desc: "Cinemática (velocidad, aceleración), dinámica (leyes de Newton, fuerza, peso y masa), leyes de Kepler, transferencia de calor, temperatura, termodinámica, leyes de los gases, ley de Hooke, flujo volumétrico, Arquímedes, Coulomb, potencia eléctrica y ley de Snell.",
+    range: "Preguntas 43 – 60"
+  }
+};
+
+// Resúmenes ejecutivos de teoría por materia
+const THEORY = {
+  bio: `
+    <h2>🌱 1. Origen de la vida</h2>
+    <p>Cuatro grandes teorías que debes diferenciar:</p>
+    <ul>
+      <li>🔥 <strong>Generación espontánea:</strong> la vida surge "por sí sola" de materia orgánica en descomposición. <em>Refutada por Pasteur.</em></li>
+      <li>☄️ <strong>Panspermia:</strong> la vida llegó a la Tierra desde el espacio en meteoritos ("pan" = todo, "spermia" = semilla).</li>
+      <li>🐣 <strong>Biogénesis:</strong> todo ser vivo proviene de otro ser vivo (Pasteur, Redi).</li>
+      <li>⚗️ <strong>Síntesis abiótica (Oparin–Haldane):</strong> la vida surgió de moléculas químicas en el "caldo primordial". Apoyada por el experimento de <strong>Miller-Urey (1953)</strong>.</li>
+    </ul>
+
+    <h2>🧪 2. Biomoléculas</h2>
+    <p>Las moléculas que forman a los seres vivos:</p>
+    <ul>
+      <li>🍞 <strong>Carbohidratos:</strong> energía rápida. Glucosa, almidón, glucógeno, celulosa.</li>
+      <li>🥑 <strong>Lípidos:</strong> reserva energética y membranas. Grasas, ceras, fosfolípidos, esteroides.</li>
+      <li>🥩 <strong>Proteínas:</strong> estructura y función. Cadenas de aminoácidos. Ej.: enzimas, hemoglobina, anticuerpos.</li>
+      <li>🧬 <strong>Ácidos nucleicos:</strong> información genética. <strong>ADN</strong> (doble hélice; A-T y G-C) y <strong>ARN</strong> (cadena simple; A-U).</li>
+    </ul>
+
+    <h2>🏷️ 3. Clasificación taxonómica</h2>
+    <p>De mayor a menor:</p>
+    <p class="formula">Dominio → Reino → Filo → Clase → Orden → Familia → Género → Especie</p>
+    <p>🧠 Truco: <em>"Dime Rey Feo Cómo Ordenar Familias Grandes Españolas"</em>.</p>
+    <p>Reinos: 🐅 Animalia, 🌳 Plantae, 🍄 Fungi, 🦠 Protista, 🧫 Monera (bacterias).</p>
+    <p>Nomenclatura binomial (Linneo): <em>Género especie</em> en cursiva (ej. <em>Homo sapiens</em>).</p>
+
+    <h2>🔬 4. Organelos celulares</h2>
+    <table>
+      <thead><tr><th>Organelo</th><th>Función</th></tr></thead>
+      <tbody>
+        <tr><td>🏛️ Núcleo</td><td>Contiene el ADN, controla la célula.</td></tr>
+        <tr><td>⚡ Mitocondria</td><td>"Central energética" — respiración celular → ATP.</td></tr>
+        <tr><td>🌿 Cloroplasto</td><td>Fotosíntesis (solo en células vegetales).</td></tr>
+        <tr><td>🏭 Ribosoma</td><td>Síntesis de proteínas.</td></tr>
+        <tr><td>📦 Aparato de Golgi</td><td>Empaqueta y exporta proteínas.</td></tr>
+        <tr><td>🛤️ Retículo endoplásmico</td><td>RE rugoso (con ribosomas) y RE liso (lípidos).</td></tr>
+        <tr><td>🗑️ Lisosoma</td><td>Digestión celular interna.</td></tr>
+        <tr><td>💧 Vacuola</td><td>Almacena agua y nutrientes (gigante en plantas).</td></tr>
+        <tr><td>🧱 Pared celular</td><td>Solo en plantas, hongos y bacterias.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>💨 5. Respiración celular</h2>
+    <p class="formula">Glucosa + O₂ → CO₂ + H₂O + ATP</p>
+    <ul>
+      <li>Ocurre en la <strong>mitocondria</strong>.</li>
+      <li>3 etapas: <strong>glucólisis</strong> (citoplasma) → <strong>ciclo de Krebs</strong> (matriz mitocondrial) → <strong>cadena respiratoria</strong>.</li>
+      <li>Produce hasta <strong>~38 ATP</strong> por molécula de glucosa.</li>
+    </ul>
+
+    <h2>☀️ 6. Fotosíntesis</h2>
+    <p class="formula">6 CO₂ + 6 H₂O + luz → C₆H₁₂O₆ + 6 O₂</p>
+    <ul>
+      <li>Ocurre en el <strong>cloroplasto</strong>; la <strong>clorofila</strong> capta luz.</li>
+      <li>2 fases:
+        <ul>
+          <li>☀️ <strong>Fase luminosa</strong> (en tilacoides): produce ATP y NADPH; libera O₂.</li>
+          <li>🌑 <strong>Fase oscura / ciclo de Calvin</strong> (en estroma): fija CO₂ y forma glucosa.</li>
+        </ul>
+      </li>
+    </ul>
+
+    <h2>🔄 7. Mitosis</h2>
+    <p>División celular para crecimiento y reparación. <strong>1 célula → 2 células iguales</strong> con el mismo número de cromosomas.</p>
+    <p>Fases en orden (regla mnemotécnica: <em>"Pro-Meta-Ana-Telo"</em>):</p>
+    <ol>
+      <li>🌀 <strong>Profase:</strong> los cromosomas se condensan, desaparece la membrana nuclear.</li>
+      <li>📏 <strong>Metafase:</strong> los cromosomas se alinean en la placa ecuatorial.</li>
+      <li>↔️ <strong>Anafase:</strong> las cromátides se separan hacia los polos.</li>
+      <li>🧫 <strong>Telofase:</strong> se forman dos núcleos.</li>
+      <li>✂️ <strong>Citocinesis:</strong> el citoplasma se divide en dos células hijas.</li>
+    </ol>
+    <p>⚠️ No confundir con <strong>meiosis</strong>: produce gametos (1 célula → 4 células haploides, mitad de cromosomas).</p>
+
+    <h2>📡 8. Comunicación celular</h2>
+    <ul>
+      <li>🔌 <strong>Endocrina:</strong> hormonas viajan por la sangre a células lejanas.</li>
+      <li>🤝 <strong>Paracrina:</strong> señales a células vecinas.</li>
+      <li>🪞 <strong>Autocrina:</strong> la célula se comunica consigo misma.</li>
+      <li>🧠 <strong>Sináptica:</strong> neuronas liberan neurotransmisores en la sinapsis.</li>
+    </ul>
+
+    <h2>🧬 9. Genética básica (Mendel)</h2>
+    <ul>
+      <li><strong>Gen:</strong> fragmento de ADN que codifica un rasgo.</li>
+      <li><strong>Alelo:</strong> variante de un gen (ej. A o a).</li>
+      <li><strong>Genotipo:</strong> combinación de alelos (AA, Aa, aa).</li>
+      <li><strong>Fenotipo:</strong> el rasgo observable (color de ojos, etc.).</li>
+      <li><strong>Homocigoto:</strong> AA o aa. <strong>Heterocigoto:</strong> Aa.</li>
+      <li>🅰️ <strong>Dominante</strong> se expresa sobre 🅰 <strong>recesivo</strong>.</li>
+    </ul>
+    <p>📜 <strong>Leyes de Mendel:</strong></p>
+    <ol>
+      <li>Ley de la <strong>uniformidad</strong> (1ª).</li>
+      <li>Ley de la <strong>segregación</strong> (2ª).</li>
+      <li>Ley de la <strong>transmisión independiente</strong> (3ª).</li>
+    </ol>
+
+    <h2>🦖 10. Evolución</h2>
+    <ul>
+      <li>🧔 <strong>Darwin:</strong> selección natural — sobreviven los individuos mejor adaptados.</li>
+      <li>🦒 <strong>Lamarck:</strong> herencia de caracteres adquiridos (refutado).</li>
+      <li>🔍 <strong>Pruebas:</strong> registro fósil, anatomía comparada, ADN, biogeografía, embriología.</li>
+      <li>🌐 <strong>Especiación:</strong> nuevas especies surgen por aislamiento reproductivo.</li>
+    </ul>
+
+    <h2>🌍 11. Ecología y relaciones interespecíficas</h2>
+    <p>Niveles: 👤 individuo → 👥 población → 🏞️ comunidad → 🌎 ecosistema → 🌐 biosfera.</p>
+    <p><strong>Relaciones entre especies</strong> (+ beneficio, − perjuicio, 0 sin efecto):</p>
+    <table>
+      <thead><tr><th>Relación</th><th>A</th><th>B</th><th>Ejemplo</th></tr></thead>
+      <tbody>
+        <tr><td>🤝 Mutualismo</td><td>+</td><td>+</td><td>Abeja y flor</td></tr>
+        <tr><td>🐦 Comensalismo</td><td>+</td><td>0</td><td>Rémora y tiburón</td></tr>
+        <tr><td>🦟 Parasitismo</td><td>+</td><td>−</td><td>Pulga y perro</td></tr>
+        <tr><td>🦁 Depredación</td><td>+</td><td>−</td><td>León y cebra</td></tr>
+        <tr><td>⚔️ Competencia</td><td>−</td><td>−</td><td>Dos plantas por luz</td></tr>
+        <tr><td>🌱 Amensalismo</td><td>0</td><td>−</td><td>Penicillium y bacterias</td></tr>
+      </tbody>
+    </table>
+    <p>🍽️ <strong>Cadena trófica:</strong> productores → consumidores primarios → secundarios → terciarios → descomponedores.</p>
+
+    <div class="tip">💡 <strong>Tip de estudio:</strong> si en el cuestionario aparece un término que no recuerdas, vuelve aquí, busca el emoji y vuelve a intentarlo. ¡Tú puedes! 💪</div>
+  `,
+  geo: `
+    <h2>🗺️ 1. Elementos cartográficos del mapa</h2>
+    <p>Todo mapa correcto debe incluir 5 elementos básicos:</p>
+    <ul>
+      <li>📛 <strong>Título</strong>: indica de qué trata el mapa.</li>
+      <li>📏 <strong>Escala</strong>: relación entre el mapa y la realidad. Numérica (1:50 000) o gráfica (barra).</li>
+      <li>🧭 <strong>Orientación</strong>: rosa de los vientos o flecha al Norte.</li>
+      <li>📍 <strong>Coordenadas</strong>: latitud (paralelos) y longitud (meridianos).</li>
+      <li>🔣 <strong>Simbología</strong>: leyenda con el significado de cada símbolo.</li>
+    </ul>
+    <p>🌐 <strong>Latitud</strong>: distancia al Ecuador (0°), Norte o Sur. <strong>Longitud</strong>: distancia al meridiano de Greenwich (0°), Este u Oeste.</p>
+
+    <h2>🛰️ 2. Herramientas geográficas</h2>
+    <table>
+      <thead><tr><th>Herramienta</th><th>Para qué sirve</th></tr></thead>
+      <tbody>
+        <tr><td>🗺️ Carta topográfica</td><td>Representa relieve, hidrografía y vías de un terreno (estática, en papel).</td></tr>
+        <tr><td>✏️ Croquis</td><td>Bosquejo a mano, sin escala precisa.</td></tr>
+        <tr><td>📡 Imagen satelital</td><td>Vista aérea capturada por satélite. No es interactiva.</td></tr>
+        <tr><td>💻 <strong>SIG</strong> (Sistema de Información Geográfica)</td><td>Permite consultas <strong>interactivas</strong>, analizar información espacial, editar datos y mapas, y presentar resultados de forma <strong>dinámica</strong>.</td></tr>
+        <tr><td>🛰️ GPS</td><td>Localiza un punto exacto con coordenadas en tiempo real.</td></tr>
+      </tbody>
+    </table>
+    <p>🔑 Si la pregunta dice "<em>interactivo</em>" o "<em>dinámico</em>", la respuesta casi siempre es <strong>SIG</strong>.</p>
+
+    <h2>🌬️ 3. Erosión y modelado del relieve</h2>
+    <p>La erosión es un proceso <strong>externo</strong> que <strong>desgasta</strong> y moldea la superficie:</p>
+    <ul>
+      <li>💨 <strong>Eólica</strong>: viento (dunas, mesetas, rocas pulidas).</li>
+      <li>🌊 <strong>Marina</strong>: olas (acantilados, playas, arcos costeros).</li>
+      <li>🏞️ <strong>Fluvial</strong>: ríos (cañones, valles, deltas).</li>
+      <li>🧊 <strong>Glaciar</strong>: hielo (valles en U, morrenas).</li>
+      <li>🌧️ <strong>Pluvial</strong>: lluvia.</li>
+    </ul>
+    <p>⚠️ <strong>OJO:</strong> el <strong>vulcanismo</strong> y la <strong>tectónica</strong> <em>no</em> son erosión — son procesos <strong>internos</strong> que <em>construyen</em> relieve, no lo desgastan.</p>
+
+    <h2>🌳 4. Recursos naturales</h2>
+    <table>
+      <thead><tr><th>Tipo</th><th>Descripción</th><th>Ejemplos</th></tr></thead>
+      <tbody>
+        <tr><td>♻️ <strong>Renovables</strong></td><td>Se regeneran a corto plazo si se manejan bien.</td><td>🌳 Bosques, 💧 agua dulce, 🐟 peces, 🌱 suelos.</td></tr>
+        <tr><td>🛢️ <strong>No renovables</strong></td><td>Se agotan; tardan millones de años en formarse.</td><td>Petróleo, gas, carbón, minerales metálicos.</td></tr>
+        <tr><td>♾️ <strong>Inagotables</strong></td><td>No se acaban con el uso humano.</td><td>☀️ Sol, 🌬️ viento, 🌊 mareas, 🌋 geotermia.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>🌋 5. Fenómenos naturales</h2>
+    <p>Se clasifican según su origen:</p>
+    <ul>
+      <li>🌋 <strong>Geológicos</strong>: erupciones volcánicas, sismos, deslizamientos de laderas, tsunamis. Ej.: <em>Paricutín, Michoacán (1943)</em>.</li>
+      <li>🌪️ <strong>Hidrometeorológicos</strong>: huracanes, depresiones tropicales, heladas, granizadas, sequías, inundaciones, tornados.</li>
+      <li>🌌 <strong>Astronómicos</strong>: eclipses, lluvia de meteoritos, tormentas solares.</li>
+      <li>🦠 <strong>Sanitario-ecológicos</strong>: epidemias, plagas.</li>
+      <li>💥 <strong>Químico-tecnológicos</strong> (no son naturales): explosiones, fugas tóxicas, incendios industriales.</li>
+    </ul>
+    <p>🔑 Una <strong>erupción volcánica</strong> = fenómeno <strong>geológico</strong> (no meteorológico ni astronómico).</p>
+
+    <h2>🏭 6. Contaminación y sectores económicos</h2>
+    <p>Sectores de la economía:</p>
+    <ul>
+      <li>🚜 <strong>Primario</strong> — extrae recursos naturales:
+        <ul>
+          <li>🌾 <strong>Agrícola</strong> — cultivos.</li>
+          <li>🐄 <strong>Ganadero</strong> — animales en tierra.</li>
+          <li>🐟 <strong>Pesquero</strong> — fauna marina y dulceacuícola.</li>
+          <li>🪓 Forestal y ⛏️ minero.</li>
+        </ul>
+      </li>
+      <li>🏭 <strong>Secundario</strong> — industria y manufactura.</li>
+      <li>🛒 <strong>Terciario</strong> — comercio y servicios.</li>
+    </ul>
+    <p>💡 Si la contaminación afecta el mar y su fauna → sector <strong>pesquero</strong>. Si afecta cultivos → agrícola. Si afecta ganado → ganadero.</p>
+
+    <h2>🌡️ 7. Climas (clasificación de Köppen)</h2>
+    <table>
+      <thead><tr><th>Grupo</th><th>Tipos</th><th>Características</th></tr></thead>
+      <tbody>
+        <tr><td>🌴 <strong>A · Tropical</strong></td><td>Af, Am, Aw</td><td>Cálido todo el año (&gt;18 °C).</td></tr>
+        <tr><td>🌵 <strong>B · Seco</strong></td><td>BS (estepa), BW (desierto)</td><td>Poca precipitación.</td></tr>
+        <tr><td>🍁 <strong>C · Templado</strong></td><td>Cf, Cs, Cw</td><td>Veranos cálidos, inviernos suaves.</td></tr>
+        <tr><td>❄️ <strong>D · Frío</strong></td><td>Df, Dw</td><td>Inviernos muy fríos.</td></tr>
+        <tr><td>🧊 <strong>E · Polar</strong></td><td>ET (tundra), EF (hielo)</td><td>Muy fríos todo el año.</td></tr>
+      </tbody>
+    </table>
+    <p>🔑 Letras pequeñas:</p>
+    <ul>
+      <li><strong>f</strong> = lluvias todo el año (de "feucht" = húmedo).</li>
+      <li><strong>w</strong> = lluvias en verano (invierno seco).</li>
+      <li><strong>s</strong> = lluvias en invierno (verano seco, mediterráneo).</li>
+      <li><strong>m</strong> = monzónico.</li>
+    </ul>
+    <p>📍 Ej.: 29 °C en verano y 1 053 mm de lluvia repartida → tropical húmedo <strong>Af</strong>.</p>
+
+    <h2>👥 8. Demografía</h2>
+    <p>Estudia las <strong>poblaciones humanas</strong>: cuántos somos, cómo nos distribuimos y cómo cambiamos.</p>
+    <p><strong>Indicadores demográficos:</strong></p>
+    <ul>
+      <li>👶 <strong>Natalidad</strong> — nacimientos por cada 1 000 habitantes.</li>
+      <li>⚰️ <strong>Mortalidad</strong> — defunciones por cada 1 000 habitantes.</li>
+      <li>👨‍👩‍👧 <strong>Fecundidad</strong> — hijos promedio por mujer.</li>
+      <li>✈️ <strong>Migración</strong> — inmigración (entradas) y emigración (salidas).</li>
+      <li>📈 <strong>Esperanza de vida</strong> — años promedio que vive una persona.</li>
+      <li>🏙️ <strong>Densidad de población</strong> — habitantes por km².</li>
+    </ul>
+    <p>⚠️ <strong>Morbilidad</strong> NO es demográfico, es <strong>epidemiológico</strong> (mide enfermedades en la población).</p>
+
+    <h2>⚠️ 9. Riesgos y prevención</h2>
+    <table>
+      <thead><tr><th>Tipo de riesgo</th><th>Ejemplos</th></tr></thead>
+      <tbody>
+        <tr><td>🌋 <strong>Geológicos</strong></td><td>Erupciones volcánicas, sismos, tsunamis, deslizamientos de laderas.</td></tr>
+        <tr><td>🌪️ <strong>Hidrometeorológicos</strong></td><td>Huracanes, sequías, inundaciones, heladas.</td></tr>
+        <tr><td>🧪 <strong>Químico-tecnológicos</strong></td><td>Explosiones, fugas tóxicas, derrames de sustancias inflamables.</td></tr>
+        <tr><td>🦠 <strong>Sanitario-ecológicos</strong></td><td>Epidemias, residuos biológicos, plagas.</td></tr>
+        <tr><td>👥 <strong>Socio-organizativos</strong></td><td>Accidentes en eventos masivos.</td></tr>
+      </tbody>
+    </table>
+    <p>🔑 Para identificar fenómenos <strong>geológicos</strong>: piensa en "tierra moviéndose" (volcán, sismo, ladera, tsunami).</p>
+
+    <h2>🌊 10. Zonas marítimas de México</h2>
+    <p>Desde la costa hacia mar adentro:</p>
+    <ol>
+      <li>🏖️ <strong>Mar territorial</strong> — 12 millas náuticas (~22 km). México tiene soberanía total.</li>
+      <li>🛂 <strong>Zona contigua</strong> — hasta 24 millas (~44 km). Control aduanal, fiscal y migratorio.</li>
+      <li>🐟 <strong>Zona Económica Exclusiva (ZEE)</strong> — <strong>200 millas náuticas ≈ 370 km</strong>. México explota libremente recursos pesqueros, mineros y energéticos; los barcos mexicanos pueden circular para transporte y pesca.</li>
+      <li>⛏️ <strong>Plataforma continental</strong> — hasta 200 millas (o más). Recursos del subsuelo marino.</li>
+    </ol>
+    <p>📍 Truco: si la pregunta menciona <strong>370 km</strong>, es la <strong>ZEE</strong>.</p>
+
+    <div class="tip">💡 <strong>Tip de estudio:</strong> muchas preguntas se resuelven distinguiendo entre procesos <em>internos</em> (vulcanismo, sismos) y <em>externos</em> (erosión), o entre indicadores <em>demográficos</em> (natalidad, fecundidad…) y <em>epidemiológicos</em> (morbilidad). 🎯</div>
+  `,
+  qui: `
+    <h2>⚛️ 1. Partículas subatómicas</h2>
+    <table>
+      <thead><tr><th>Partícula</th><th>Carga</th><th>Masa</th><th>Ubicación</th></tr></thead>
+      <tbody>
+        <tr><td>🟢 <strong>Protón</strong></td><td>+1</td><td>1 uma</td><td>Núcleo</td></tr>
+        <tr><td>⚪ <strong>Neutrón</strong></td><td>0</td><td>1 uma</td><td>Núcleo</td></tr>
+        <tr><td>🔵 <strong>Electrón</strong></td><td>−1</td><td>~0 (1/1836 uma)</td><td>Orbitales (alrededor del núcleo)</td></tr>
+      </tbody>
+    </table>
+    <p>🔑 <strong>Número atómico (Z)</strong> = número de protones. <strong>Número de masa (A)</strong> = protones + neutrones.</p>
+
+    <h2>🌀 2. Modelo atómico de Bohr</h2>
+    <p>Los electrones giran en órbitas con niveles de energía cuantizados (n = 1, 2, 3…):</p>
+    <ul>
+      <li>🔋 <strong>Estado basal</strong>: el electrón está en su nivel de menor energía (lo más cerca del núcleo posible).</li>
+      <li>🚀 Si el electrón <strong>gana fotones</strong> (absorbe energía), <strong>gana energía</strong> y salta a un nivel más alto (estado excitado).</li>
+      <li>💡 Si <strong>libera fotones</strong> (emite luz), <strong>pierde energía</strong> y regresa a un nivel más cercano al núcleo.</li>
+    </ul>
+    <p>🔑 Frase clave: "<em>gana fotón → sube</em>", "<em>libera fotón → baja</em>".</p>
+
+    <h2>🛡️ 3. Gases nobles y regla del octeto</h2>
+    <p>Los <strong>gases nobles</strong> (He, Ne, Ar, Kr, Xe, Rn) están en el <strong>grupo 18</strong> de la tabla periódica.</p>
+    <ul>
+      <li>No reaccionan con otros elementos porque ya tienen <strong>8 electrones de valencia</strong> (el He, solo 2).</li>
+      <li>📜 <strong>Regla del octeto</strong>: los átomos tienden a ganar, perder o compartir electrones para tener 8 electrones en su última capa, igual que un gas noble. Eso les da estabilidad.</li>
+    </ul>
+
+    <h2>🔧 4. Metales de transición</h2>
+    <p>Son los elementos del <strong>bloque d</strong> de la tabla periódica (grupos 3 a 12). Ej.: Fe, Cu, Zn, Ni, Ag, Au, Cr, Mn.</p>
+    <ul>
+      <li>Característica clave: tienen el <strong>subnivel d incompleto</strong>.</li>
+      <li>Forman compuestos coloridos y muestran varios estados de oxidación.</li>
+    </ul>
+    <p>📋 Capacidad de electrones por subnivel:</p>
+    <p class="formula">s (2 e⁻) · p (6 e⁻) · d (10 e⁻) · f (14 e⁻)</p>
+
+    <h2>🌡️ 5. Estados de la materia y cambios de estado</h2>
+    <table>
+      <thead><tr><th>Estado</th><th>Forma</th><th>Volumen</th><th>Ejemplo</th></tr></thead>
+      <tbody>
+        <tr><td>🧊 <strong>Sólido</strong></td><td>Fija</td><td>Fijo</td><td>Hielo</td></tr>
+        <tr><td>💧 <strong>Líquido</strong></td><td>Toma la del recipiente</td><td>Fijo · <em>expansión limitada</em> · puede fluir</td><td>Agua</td></tr>
+        <tr><td>💨 <strong>Gaseoso</strong></td><td>Toma la del recipiente</td><td>Variable, se expande</td><td>Vapor</td></tr>
+        <tr><td>⚡ <strong>Plasma</strong></td><td>Gas ionizado</td><td>—</td><td>Sol, rayos</td></tr>
+      </tbody>
+    </table>
+    <p>🔄 <strong>Cambios de estado:</strong></p>
+    <ul>
+      <li>🧊 → 💧 <strong>Fusión</strong> (sólido → líquido) · absorbe calor.</li>
+      <li>💧 → 🧊 <strong>Solidificación</strong> · libera calor.</li>
+      <li>💧 → 💨 <strong>Vaporización / ebullición</strong> · absorbe calor.</li>
+      <li>💨 → 💧 <strong>Condensación</strong> · libera calor.</li>
+      <li>🧊 → 💨 <strong>Sublimación</strong> · absorbe calor.</li>
+      <li>💨 → 🧊 <strong>Deposición</strong> (sublimación inversa) · libera calor.</li>
+    </ul>
+    <p>📈 En la curva de calentamiento del agua, mientras ocurre un cambio de estado la temperatura se mantiene <strong>constante</strong> (mesetas horizontales: 0 °C en fusión, 100 °C en ebullición).</p>
+
+    <h2>🥤 6. Disoluciones (mezclas homogéneas)</h2>
+    <p>Una disolución se compone de:</p>
+    <ul>
+      <li>🧂 <strong>Soluto</strong> — la sustancia que se disuelve (menor cantidad).</li>
+      <li>💧 <strong>Solvente / disolvente</strong> — el medio que disuelve (mayor cantidad). El agua es el "disolvente universal".</li>
+    </ul>
+    <p>🔑 Ejemplo: agua de mar → soluto = sal; solvente = agua.</p>
+
+    <h2>🧪 7. Elementos, compuestos y mezclas</h2>
+    <ul>
+      <li>🟢 <strong>Elemento</strong>: una sola clase de átomo (O₂, Fe, Au).</li>
+      <li>🔵 <strong>Compuesto</strong>: dos o más elementos unidos químicamente en proporción <strong>constante</strong>. Solo se separan por métodos químicos (descomposición). Ej.: H₂O, CO₂, NaCl.</li>
+      <li>🟡 <strong>Mezcla</strong>: unión física, proporción variable. Se separan por métodos físicos. Pueden ser homogéneas (disoluciones) o heterogéneas.</li>
+    </ul>
+
+    <h2>🔄 8. Reacciones redox (oxidación-reducción)</h2>
+    <p>Hay <strong>transferencia de electrones</strong> entre especies:</p>
+    <ul>
+      <li>📈 <strong>Oxidación</strong> = <strong>pierde</strong> electrones → su número de oxidación <strong>aumenta</strong>.</li>
+      <li>📉 <strong>Reducción</strong> = <strong>gana</strong> electrones → su número de oxidación <strong>disminuye</strong>.</li>
+    </ul>
+    <p>🧠 Reglas mnemotécnicas:</p>
+    <ul>
+      <li><em>OIL RIG</em>: <strong>O</strong>xidation <strong>I</strong>s <strong>L</strong>oss · <strong>R</strong>eduction <strong>I</strong>s <strong>G</strong>ain.</li>
+      <li><em>PEO–GER</em>: <strong>P</strong>ierde <strong>E</strong>lectrones = <strong>O</strong>xida · <strong>G</strong>ana <strong>E</strong>lectrones = <strong>R</strong>educe.</li>
+    </ul>
+    <p>🎭 <strong>Roles</strong> en la reacción:</p>
+    <ul>
+      <li>🔥 <strong>Agente oxidante</strong>: el que <strong>se reduce</strong> (recibe electrones).</li>
+      <li>💧 <strong>Agente reductor</strong>: el que <strong>se oxida</strong> (cede electrones).</li>
+    </ul>
+    <p>📝 Ej.: Cu + 2 AgNO₃ → Cu(NO₃)₂ + 2 Ag.<br>
+    El Cu pasa de 0 → +2 (se oxida = reductor). El Ag⁺ pasa de +1 → 0 (se reduce = <strong>oxidante</strong>).</p>
+
+    <h2>⚖️ 9. Neutralización ácido + base</h2>
+    <p class="formula">ácido + base → sal + agua</p>
+    <p>📝 Ej.: HNO₃ + NaOH → <strong>NaNO₃ + H₂O</strong>.</p>
+    <ul>
+      <li>El H⁺ del ácido se une al OH⁻ de la base para formar H₂O.</li>
+      <li>El metal de la base se une al anión del ácido formando la <strong>sal</strong>.</li>
+    </ul>
+
+    <h2>🤝 10. Pares ácido-base conjugados (Brønsted-Lowry)</h2>
+    <ul>
+      <li>🍋 <strong>Ácido</strong> = dona un protón H⁺.</li>
+      <li>🧼 <strong>Base</strong> = acepta un protón H⁺.</li>
+    </ul>
+    <p>Cuando un ácido pierde su H⁺ se convierte en su <strong>base conjugada</strong>. Cuando una base gana un H⁺ se convierte en su <strong>ácido conjugado</strong>.</p>
+    <p class="formula">HA + B ⇌ A⁻ + HB⁺</p>
+    <p>📝 Ej.: HNO₂(ac) + H₂O(l) ⇌ H₃O⁺(ac) + NO₂⁻(ac). Pares conjugados: HNO₂/NO₂⁻ y H₂O/H₃O⁺.</p>
+
+    <h2>📊 11. Escala de pH (0 – 14)</h2>
+    <table>
+      <thead><tr><th>Rango</th><th>Tipo</th><th>Ejemplos</th></tr></thead>
+      <tbody>
+        <tr><td>🍋 0 – 6</td><td><strong>Ácido</strong> (entre más bajo, más ácido)</td><td>Jugo de limón (~2), vinagre (~3), café (~5)</td></tr>
+        <tr><td>💧 7</td><td><strong>Neutro</strong></td><td>Agua pura</td></tr>
+        <tr><td>🧼 8 – 14</td><td><strong>Básico / alcalino</strong></td><td>Bicarbonato (~9), amoníaco (~11), sosa (~14)</td></tr>
+      </tbody>
+    </table>
+    <p class="formula">pH = −log[H⁺]</p>
+    <p>🔑 Más H⁺ libres → pH más bajo → más ácido.</p>
+
+    <h2>🔗 12. Enlaces químicos</h2>
+    <table>
+      <thead><tr><th>Enlace</th><th>Entre quiénes</th><th>Mecanismo</th></tr></thead>
+      <tbody>
+        <tr><td>🪙 <strong>Metálico</strong></td><td>Metal + metal</td><td>"Mar de electrones" libres entre cationes.</td></tr>
+        <tr><td>🤝 <strong>Covalente</strong></td><td>No metal + no metal</td><td>Comparten electrones. Puede ser polar o no polar.</td></tr>
+        <tr><td>⚡ <strong>Iónico</strong></td><td>Metal + no metal</td><td>Transferencia de electrones → forma iones (+ y −).</td></tr>
+      </tbody>
+    </table>
+    <p>🔑 Truco: <strong>M + M = metálico</strong>; <strong>NM + NM = covalente</strong>; <strong>M + NM = iónico</strong>.</p>
+
+    <h2>💨 13. Gases ideales</h2>
+    <p class="formula">P · V = n · R · T</p>
+    <ul>
+      <li>P = presión (atm)</li>
+      <li>V = volumen (L)</li>
+      <li>n = moles</li>
+      <li>R = 0.0821 L·atm / (mol·K)</li>
+      <li>T = temperatura <strong>en Kelvin</strong> (K = °C + 273)</li>
+    </ul>
+    <p>📝 Despeje útil: <strong>n = P · V / (R · T)</strong>.<br>
+    Ej.: n = (50 × 40) / (0.0821 × 298) ≈ <strong>81.7 mol</strong>.</p>
+
+    <h2>🍯 14. Grupos funcionales orgánicos</h2>
+    <table>
+      <thead><tr><th>Grupo</th><th>Estructura</th><th>Sufijo · Ejemplo</th></tr></thead>
+      <tbody>
+        <tr><td>🍷 <strong>Alcohol</strong></td><td>R–OH</td><td>-ol · etanol</td></tr>
+        <tr><td>🍳 <strong>Aldehído</strong></td><td>R–CHO</td><td>-al · <strong>propanal</strong>, formaldehído</td></tr>
+        <tr><td>🍯 <strong>Cetona</strong></td><td>R–CO–R'</td><td>-ona · acetona</td></tr>
+        <tr><td>🍋 <strong>Ácido carboxílico</strong></td><td>R–COOH</td><td>ácido -oico · ácido acético</td></tr>
+        <tr><td>🌸 <strong>Éster</strong></td><td>R–COO–R'</td><td>-oato de -ilo · acetato de etilo</td></tr>
+        <tr><td>💨 <strong>Éter</strong></td><td>R–O–R'</td><td>-il -il éter · dimetil éter</td></tr>
+        <tr><td>🐟 <strong>Amina</strong></td><td>R–NH₂</td><td>-amina · metilamina</td></tr>
+        <tr><td>🧬 <strong>Amida</strong></td><td>R–CONH₂</td><td>-amida · acetamida</td></tr>
+      </tbody>
+    </table>
+    <p>🔑 Pista por el nombre: <em>-al</em> → aldehído; <em>-ol</em> → alcohol; <em>-ona</em> → cetona; <em>-oico</em> → ácido carboxílico. Así, <strong>propanal</strong> = aldehído de 3 carbonos (CH₃–CH₂–CHO).</p>
+
+    <div class="tip">💡 <strong>Tip de estudio:</strong> en redox no te confundas: el <em>oxidante</em> es el que se reduce (le quita electrones a otro), y el <em>reductor</em> es el que se oxida (los regala). En pH, recuerda: <em>menor número = más ácido</em>. ⚗️</div>
+  `,
+  fis: `
+    <h2>🚀 1. Cinemática (velocidad y aceleración)</h2>
+    <p>Estudia el movimiento sin importar las causas.</p>
+    <ul>
+      <li>📏 <strong>Velocidad</strong> = distancia / tiempo.
+        <p class="formula">v = d / t · [m/s]</p>
+        Ej.: 35 m en 5 s → v = 35/5 = <strong>7 m/s</strong>.
+      </li>
+      <li>📈 <strong>Aceleración</strong> = cambio de velocidad / tiempo.
+        <p class="formula">a = (v_f − v_i) / t · [m/s²]</p>
+        Ej.: pasa de 25 m/s a 35 m/s en 10 s → a = 10/10 = <strong>1 m/s²</strong>.
+      </li>
+    </ul>
+
+    <h2>🏋️ 2. Dinámica · Leyes de Newton</h2>
+    <ul>
+      <li>1️⃣ <strong>Inercia</strong>: un cuerpo en reposo permanece en reposo, y uno en movimiento sigue en línea recta a velocidad constante, salvo que actúe una fuerza neta.</li>
+      <li>2️⃣ <strong>F = m · a</strong>: la fuerza neta es masa por aceleración.</li>
+      <li>3️⃣ <strong>Acción y reacción</strong>: a toda fuerza le corresponde otra de igual magnitud y sentido opuesto.</li>
+    </ul>
+    <p>📋 <strong>Fórmulas clave:</strong></p>
+    <p class="formula">F = m · a · [N]<br>P = m · g · [N]  (peso, con g = 9.81 m/s²)</p>
+    <ul>
+      <li>⚖️ <strong>Masa</strong> (kg) = cantidad de materia, no cambia.</li>
+      <li>🌍 <strong>Peso</strong> (N) = la fuerza con que la gravedad atrae al cuerpo.</li>
+      <li>📝 Ej.: peso = 1 800 N, g = 9.81 → <strong>m = 1 800 / 9.81 ≈ 183.5 kg</strong>.</li>
+      <li>📝 Ej.: 50 kg de 15 m/s a 35 m/s en 5 s → a = 4 m/s² → F = 50 × 4 = <strong>200 N</strong>.</li>
+    </ul>
+
+    <h2>🪐 3. Leyes de Kepler</h2>
+    <ol>
+      <li>🥚 <strong>Ley de las órbitas</strong>: los planetas describen <strong>órbitas elípticas</strong> con el Sol en uno de sus focos.</li>
+      <li>📐 <strong>Ley de las áreas</strong>: la línea Sol–planeta barre áreas iguales en tiempos iguales (los planetas se mueven más rápido cerca del Sol).</li>
+      <li>⏱️ <strong>Ley de los periodos</strong>: T² ∝ r³ — el cuadrado del periodo es proporcional al cubo del radio medio.</li>
+    </ol>
+    <p>🔑 Si la pregunta menciona "trayectoria elíptica con el Sol en un foco" → <strong>1ª ley (las órbitas)</strong>.</p>
+
+    <h2>🌡️ 4. Transferencia de calor</h2>
+    <table>
+      <thead><tr><th>Modo</th><th>Cómo se transfiere</th><th>Dónde ocurre</th></tr></thead>
+      <tbody>
+        <tr><td>🥄 <strong>Conducción</strong></td><td>De partícula a partícula sin moverse.</td><td><strong>Sólidos</strong> (única forma).</td></tr>
+        <tr><td>♨️ <strong>Convección</strong></td><td>Por movimiento del fluido (caliente sube, frío baja).</td><td>Líquidos y gases.</td></tr>
+        <tr><td>☀️ <strong>Radiación</strong></td><td>Por ondas electromagnéticas; no necesita medio.</td><td>Vacío, cualquier lugar.</td></tr>
+      </tbody>
+    </table>
+    <p>🔑 En el <strong>interior de un sólido</strong> el calor solo viaja por <strong>conducción</strong>.</p>
+
+    <h2>🔥 5. Temperatura vs. calor</h2>
+    <ul>
+      <li>🌡️ <strong>Temperatura</strong> — indica qué tan caliente o fría está una sustancia (medida en °C, K o °F). Es una propiedad <em>del cuerpo</em>.</li>
+      <li>♨️ <strong>Calor</strong> — energía <em>en tránsito</em>; siempre fluye del cuerpo de mayor temperatura al de menor temperatura.</li>
+    </ul>
+    <p>🔑 Conversión: <strong>K = °C + 273</strong>.</p>
+
+    <h2>🏠 6. Sistemas termodinámicos</h2>
+    <table>
+      <thead><tr><th>Sistema</th><th>Intercambia materia</th><th>Intercambia energía</th></tr></thead>
+      <tbody>
+        <tr><td>🚪 <strong>Abierto</strong></td><td>✅ Sí</td><td>✅ Sí</td></tr>
+        <tr><td>🔒 <strong>Cerrado</strong></td><td>❌ No</td><td>✅ Sí</td></tr>
+        <tr><td>🛡️ <strong>Aislado</strong></td><td>❌ No</td><td>❌ No</td></tr>
+      </tbody>
+    </table>
+    <p>🔑 Un sistema <strong>aislado</strong> no intercambia ni materia ni <strong>energía</strong>.</p>
+
+    <h2>⚡ 7. Leyes de la termodinámica</h2>
+    <ul>
+      <li>0️⃣ <strong>Ley cero</strong>: si A está en equilibrio térmico con B, y B con C, entonces A y C también lo están.</li>
+      <li>1️⃣ <strong>Primera ley</strong> (conservación de la energía):
+        <p class="formula">Q = W + ΔU</p>
+        El calor absorbido o cedido por un sistema = trabajo realizado + cambio de energía interna.
+      </li>
+      <li>2️⃣ <strong>Segunda ley</strong>: el calor fluye espontáneamente de caliente a frío; la entropía del universo siempre aumenta.</li>
+      <li>3️⃣ <strong>Tercera ley</strong>: es imposible alcanzar el cero absoluto (0 K) en un número finito de pasos.</li>
+    </ul>
+
+    <h2>💨 8. Leyes de los gases</h2>
+    <p><strong>Ley de Boyle</strong> (T constante): P y V son inversamente proporcionales.</p>
+    <p class="formula">P₁ · V₁ = P₂ · V₂</p>
+    <p>📝 Ej.: 175 cm³ a 7 atm → si la presión sube a 9 atm: V₂ = (7×175)/9 ≈ <strong>136.1 cm³</strong>.</p>
+    <p><strong>Ley de Charles</strong> (P constante): V y T son directamente proporcionales (T en Kelvin).</p>
+    <p class="formula">V₁ / T₁ = V₂ / T₂</p>
+    <p>📝 Ej.: 500 mL a 300 K → 700 mL a T₂ = (700×300)/500 = <strong>420 K</strong>.</p>
+    <p><strong>Ley de Gay-Lussac</strong> (V constante): P/T = constante.</p>
+    <p>🔑 Siempre usa la temperatura en <strong>Kelvin</strong>.</p>
+
+    <h2>🪀 9. Ley de Hooke (resortes)</h2>
+    <p>La fuerza para deformar un resorte es proporcional a la deformación:</p>
+    <p class="formula">F = k · x</p>
+    <ul>
+      <li>F = fuerza aplicada (N) — si cuelga una masa, F = m·g.</li>
+      <li>k = constante elástica del resorte (N/m).</li>
+      <li>x = deformación (m).</li>
+    </ul>
+    <p>📝 Ej.: 5 kg cuelga y deforma 0.70 m.<br>
+    F = 5 × 9.81 = 49.05 N → k = 49.05 / 0.70 ≈ <strong>70.07 N/m</strong>.</p>
+
+    <h2>🚿 10. Gasto / flujo volumétrico</h2>
+    <p>Volumen que pasa por un punto por unidad de tiempo:</p>
+    <p class="formula">Q = V / t</p>
+    <p>Despeje del tiempo: <strong>t = V / Q</strong>.</p>
+    <p>📝 Ej.: tanque de 11 000 L con flujo de 30 L/s → t = 11 000 / 30 ≈ <strong>366.7 s</strong>.</p>
+
+    <h2>🌊 11. Principio de Arquímedes (empuje)</h2>
+    <p>Todo cuerpo sumergido en un fluido recibe un <strong>empuje</strong> (E) hacia arriba igual al peso del fluido desplazado:</p>
+    <p class="formula">E = ρ · V · g</p>
+    <ul>
+      <li>ρ = densidad del fluido (kg/m³). Agua: 1 000 kg/m³.</li>
+      <li>V = volumen desplazado (m³).</li>
+      <li>g = 9.81 m/s².</li>
+    </ul>
+    <p>📝 Ej.: V = 3 m³ de agua → E = 1 000 × 3 × 9.81 = <strong>29 430 N</strong>.</p>
+
+    <h2>⚡ 12. Ley de Coulomb (electrostática)</h2>
+    <p>Fuerza entre dos cargas puntuales:</p>
+    <p class="formula">F = k · q₁ · q₂ / r²</p>
+    <ul>
+      <li>k = 9 × 10⁹ N·m²/C².</li>
+      <li>q₁, q₂ = cargas (C).</li>
+      <li>r = distancia (m).</li>
+    </ul>
+    <p>🔑 Cargas iguales se <strong>repelen</strong> (➕➕ o ➖➖); cargas opuestas se <strong>atraen</strong> (➕➖).</p>
+    <p>📝 Ej.: q₁ = 1.5 × 10⁻⁵ C, q₂ = 2.3 × 10⁻⁴ C, r = 10 m.<br>
+    F = 9×10⁹ × (1.5×10⁻⁵)(2.3×10⁻⁴) / 100 ≈ <strong>0.310 N</strong>.</p>
+
+    <h2>💡 13. Potencia eléctrica</h2>
+    <p>Energía eléctrica disipada por unidad de tiempo. Tres fórmulas equivalentes:</p>
+    <p class="formula">P = V · I = I² · R = V² / R · [W]</p>
+    <ul>
+      <li>V = voltaje (V).</li>
+      <li>I = corriente (A).</li>
+      <li>R = resistencia (Ω).</li>
+    </ul>
+    <p>📝 Ej.: R = 2 000 Ω, I = 1.5 A → P = (1.5)² × 2 000 = 2.25 × 2 000 = <strong>4 500 W</strong>.</p>
+
+    <h2>🌈 14. Ley de Snell (refracción de la luz)</h2>
+    <p>Cuando la luz pasa de un medio a otro, cambia de dirección:</p>
+    <p class="formula">n₁ · sen θ₁ = n₂ · sen θ₂</p>
+    <ul>
+      <li>n₁, n₂ = índices de refracción (sin unidades).</li>
+      <li>θ₁, θ₂ = ángulos respecto a la normal.</li>
+      <li>Aire / vacío: <strong>n ≈ 1</strong>. Agua: 1.33. Vidrio común: ~1.5.</li>
+    </ul>
+    <p>📝 Despeje: <strong>n₂ = (n₁ · sen θ₁) / sen θ₂</strong>.<br>
+    Ej.: aire (n₁=1) a vidrio, θ₁ = 53° (sen = 0.79), θ₂ = 17.5° (sen = 0.30) → n₂ = 0.79/0.30 ≈ <strong>2.63</strong>.</p>
+
+    <h2>📋 Resumen de fórmulas</h2>
+    <table>
+      <thead><tr><th>Concepto</th><th>Fórmula</th></tr></thead>
+      <tbody>
+        <tr><td>Velocidad</td><td>v = d / t</td></tr>
+        <tr><td>Aceleración</td><td>a = (v_f − v_i) / t</td></tr>
+        <tr><td>2ª ley de Newton</td><td>F = m · a</td></tr>
+        <tr><td>Peso</td><td>P = m · g</td></tr>
+        <tr><td>1ª ley de la termodinámica</td><td>Q = W + ΔU</td></tr>
+        <tr><td>Boyle</td><td>P₁V₁ = P₂V₂</td></tr>
+        <tr><td>Charles</td><td>V₁/T₁ = V₂/T₂</td></tr>
+        <tr><td>Hooke</td><td>F = k · x</td></tr>
+        <tr><td>Gasto</td><td>Q = V / t</td></tr>
+        <tr><td>Arquímedes</td><td>E = ρ · V · g</td></tr>
+        <tr><td>Coulomb</td><td>F = k · q₁q₂ / r²</td></tr>
+        <tr><td>Potencia eléctrica</td><td>P = V·I = I²·R = V²/R</td></tr>
+        <tr><td>Snell</td><td>n₁ sen θ₁ = n₂ sen θ₂</td></tr>
+      </tbody>
+    </table>
+
+    <div class="tip">💡 <strong>Tip de estudio:</strong> antes de hacer cualquier cuenta, verifica unidades. La temperatura siempre va en <strong>Kelvin</strong> en las leyes de los gases; los volúmenes en m³ para Arquímedes; y en Newton, masa en kg, aceleración en m/s². Si las unidades cuadran, tu respuesta tiene altas probabilidades de estar bien. ⚛️</div>
+  `
+};
+
+// Glosario por materia (orden alfabético al renderizar)
+const GLOSSARY = {
+  bio: [
+    { term: "ADN (Ácido desoxirribonucleico)", emoji: "🧬", def: "Molécula en forma de doble hélice que guarda la información genética. Sus bases se aparean A-T y G-C." },
+    { term: "ARN (Ácido ribonucleico)", emoji: "📜", def: "Cadena simple de nucleótidos que copia la información del ADN para fabricar proteínas. Sus bases son A-U-G-C." },
+    { term: "ATP", emoji: "🔋", def: "Adenosín trifosfato. La 'moneda energética' de la célula; se produce en la respiración celular." },
+    { term: "Alelo", emoji: "🔠", def: "Variante de un gen (por ejemplo A o a). Cada individuo recibe un alelo de cada progenitor." },
+    { term: "Amensalismo", emoji: "🌱", def: "Relación donde una especie se ve perjudicada (−) y la otra no se afecta (0). Ej.: Penicillium libera antibiótico que mata bacterias." },
+    { term: "Anafase", emoji: "↔️", def: "Tercera fase de la mitosis: las cromátides hermanas se separan y migran hacia los polos opuestos de la célula." },
+    { term: "Aparato de Golgi", emoji: "📦", def: "Organelo que empaqueta, modifica y exporta proteínas y lípidos hacia su destino." },
+    { term: "Biogénesis", emoji: "🐣", def: "Teoría que dice que todo ser vivo proviene de otro ser vivo (Pasteur, Redi)." },
+    { term: "Biomoléculas", emoji: "🧪", def: "Moléculas que forman a los seres vivos: carbohidratos, lípidos, proteínas y ácidos nucleicos." },
+    { term: "Cadena trófica", emoji: "🍽️", def: "Secuencia de transferencia de energía: productores → consumidores primarios → secundarios → terciarios → descomponedores." },
+    { term: "Carbohidratos", emoji: "🍞", def: "Biomoléculas que dan energía rápida (glucosa, almidón) y estructura (celulosa)." },
+    { term: "Ciclo de Calvin", emoji: "🌑", def: "Fase oscura de la fotosíntesis; ocurre en el estroma del cloroplasto y fija el CO₂ para formar glucosa." },
+    { term: "Ciclo de Krebs", emoji: "🔁", def: "Segunda etapa de la respiración celular; ocurre en la matriz mitocondrial y libera CO₂ y energía." },
+    { term: "Citocinesis", emoji: "✂️", def: "División del citoplasma al final de la mitosis; produce dos células hijas independientes." },
+    { term: "Clorofila", emoji: "🌿", def: "Pigmento verde de los cloroplastos que captura la energía de la luz para la fotosíntesis." },
+    { term: "Cloroplasto", emoji: "🌿", def: "Organelo de las células vegetales donde ocurre la fotosíntesis." },
+    { term: "Comensalismo", emoji: "🐦", def: "Relación donde una especie se beneficia (+) y la otra no se afecta (0). Ej.: rémora y tiburón." },
+    { term: "Competencia", emoji: "⚔️", def: "Relación donde ambas especies se perjudican (−,−) al pelear por el mismo recurso." },
+    { term: "Comunicación autocrina", emoji: "🪞", def: "La célula emite señales químicas que actúan sobre sí misma." },
+    { term: "Comunicación endocrina", emoji: "🔌", def: "Las hormonas viajan por la sangre hasta células lejanas." },
+    { term: "Comunicación paracrina", emoji: "🤝", def: "Señales químicas que actúan sobre células vecinas." },
+    { term: "Comunicación sináptica", emoji: "🧠", def: "Comunicación entre neuronas mediante neurotransmisores liberados en la sinapsis." },
+    { term: "Depredación", emoji: "🦁", def: "Una especie (depredador) caza y consume a otra (presa). +/−. Ej.: león y cebra." },
+    { term: "Dominante (alelo)", emoji: "🅰️", def: "Alelo que se expresa cuando está presente, aunque sea en heterocigosis. Se representa con mayúscula (A)." },
+    { term: "Especiación", emoji: "🌐", def: "Proceso por el cual se forman nuevas especies a partir de aislamiento reproductivo." },
+    { term: "Evolución", emoji: "🦖", def: "Cambio gradual de las especies a lo largo del tiempo, principalmente por selección natural." },
+    { term: "Fenotipo", emoji: "👁️", def: "Característica observable de un individuo (color de ojos, altura, etc.)." },
+    { term: "Fotosíntesis", emoji: "☀️", def: "Proceso en el que las plantas usan luz solar, CO₂ y agua para producir glucosa y O₂." },
+    { term: "Gen", emoji: "🧬", def: "Fragmento de ADN que codifica una característica heredable." },
+    { term: "Generación espontánea", emoji: "🔥", def: "Teoría refutada que afirmaba que la vida surgía sola de la materia orgánica en descomposición." },
+    { term: "Genotipo", emoji: "📝", def: "Conjunto de alelos de un individuo (AA, Aa, aa, etc.)." },
+    { term: "Glucólisis", emoji: "💥", def: "Primera etapa de la respiración celular; ocurre en el citoplasma y rompe la glucosa en piruvato." },
+    { term: "Heterocigoto", emoji: "🆎", def: "Individuo con dos alelos distintos para un mismo gen (Aa)." },
+    { term: "Homocigoto", emoji: "🅰️🅰️", def: "Individuo con dos alelos iguales (AA o aa)." },
+    { term: "Lamarck", emoji: "🦓", def: "Naturalista que propuso (de forma errónea) que los seres vivos heredan los caracteres adquiridos en vida." },
+    { term: "Leyes de Mendel", emoji: "📜", def: "Tres leyes de la herencia: uniformidad, segregación y transmisión independiente de caracteres." },
+    { term: "Lisosoma", emoji: "🗑️", def: "Organelo con enzimas digestivas que degrada componentes celulares." },
+    { term: "Lípidos", emoji: "🥑", def: "Biomoléculas que almacenan energía y forman las membranas celulares (fosfolípidos)." },
+    { term: "Meiosis", emoji: "🔀", def: "División celular que produce gametos: 1 célula → 4 células haploides (mitad de cromosomas)." },
+    { term: "Metafase", emoji: "📏", def: "Segunda fase de la mitosis: los cromosomas se alinean en la placa ecuatorial." },
+    { term: "Mitocondria", emoji: "⚡", def: "'Central energética' de la célula. Aquí ocurre la respiración celular y se produce ATP." },
+    { term: "Mitosis", emoji: "🔄", def: "División celular que produce dos células hijas idénticas para crecimiento y reparación." },
+    { term: "Mutualismo", emoji: "🤝", def: "Relación donde ambas especies se benefician (+,+). Ej.: abeja y flor." },
+    { term: "Núcleo", emoji: "🏛️", def: "Organelo que contiene el ADN y controla la actividad celular." },
+    { term: "Nomenclatura binomial", emoji: "📛", def: "Sistema de Linneo para nombrar especies con dos palabras (Género + especie), en cursiva. Ej.: Homo sapiens." },
+    { term: "Panspermia", emoji: "☄️", def: "Teoría que propone que la vida llegó a la Tierra desde el espacio en meteoritos." },
+    { term: "Parasitismo", emoji: "🦟", def: "Relación donde una especie se beneficia (+) y la otra se perjudica (−). Ej.: pulga y perro." },
+    { term: "Pared celular", emoji: "🧱", def: "Capa rígida externa a la membrana en plantas, hongos y bacterias. Da soporte y protección." },
+    { term: "Profase", emoji: "🌀", def: "Primera fase de la mitosis: los cromosomas se condensan y desaparece la membrana nuclear." },
+    { term: "Proteínas", emoji: "🥩", def: "Biomoléculas formadas por aminoácidos. Ejecutan funciones: enzimas, anticuerpos, hemoglobina." },
+    { term: "Recesivo (alelo)", emoji: "🅰", def: "Alelo que solo se expresa en homocigosis (aa). Se representa con minúscula." },
+    { term: "Respiración celular", emoji: "💨", def: "Proceso que oxida glucosa con O₂ para liberar energía (ATP), CO₂ y H₂O. Ocurre en la mitocondria." },
+    { term: "Retículo endoplásmico", emoji: "🛤️", def: "Red de membranas. El RE rugoso (con ribosomas) sintetiza proteínas; el RE liso fabrica lípidos." },
+    { term: "Ribosoma", emoji: "🏭", def: "Organelo (libre o adherido al RE) donde se sintetizan las proteínas." },
+    { term: "Selección natural", emoji: "🦒", def: "Mecanismo evolutivo de Darwin: sobreviven y se reproducen los individuos mejor adaptados al ambiente." },
+    { term: "Síntesis abiótica", emoji: "⚗️", def: "Teoría de Oparin–Haldane: la vida surgió de moléculas químicas en el caldo primordial. Apoyada por Miller-Urey." },
+    { term: "Taxonomía", emoji: "🏷️", def: "Ciencia que clasifica a los seres vivos en jerarquías: dominio, reino, filo, clase, orden, familia, género, especie." },
+    { term: "Telofase", emoji: "🧫", def: "Cuarta fase de la mitosis: se forman dos núcleos, los cromosomas se descondensan." },
+    { term: "Vacuola", emoji: "💧", def: "Organelo de almacenamiento de agua, nutrientes y desechos. Muy grande en células vegetales." }
+  ],
+  geo: [
+    { term: "Carta topográfica", emoji: "🗺️", def: "Mapa detallado del relieve, hidrografía y vías de un terreno. Es estática (en papel)." },
+    { term: "Clima Af (tropical lluvioso)", emoji: "🌴", def: "Cálido todo el año (>18 °C) con lluvias abundantes durante todos los meses." },
+    { term: "Clima Aw (tropical de sabana)", emoji: "🌳", def: "Cálido con lluvias en verano e invierno seco." },
+    { term: "Clima B (seco)", emoji: "🌵", def: "Climas con poca precipitación: BS (estepa) y BW (desierto)." },
+    { term: "Clima C (templado)", emoji: "🍁", def: "Veranos cálidos e inviernos suaves." },
+    { term: "Clima D (frío continental)", emoji: "❄️", def: "Inviernos largos y muy fríos." },
+    { term: "Clima E (polar)", emoji: "🧊", def: "Muy frío todo el año: ET (tundra) y EF (hielo permanente)." },
+    { term: "Clasificación de Köppen", emoji: "🌡️", def: "Sistema que clasifica los climas según temperatura y precipitación, usando letras A-E + minúsculas (f, w, s, m)." },
+    { term: "Coordenadas geográficas", emoji: "📍", def: "Latitud (paralelos) y longitud (meridianos) que ubican un punto en la Tierra." },
+    { term: "Croquis", emoji: "✏️", def: "Bosquejo a mano, sin escala precisa. Útil para orientarse, no para mediciones." },
+    { term: "Densidad de población", emoji: "🏙️", def: "Número de habitantes por kilómetro cuadrado." },
+    { term: "Demografía", emoji: "👥", def: "Ciencia que estudia las poblaciones humanas: tamaño, distribución y dinámica." },
+    { term: "Erosión", emoji: "🌬️", def: "Proceso externo que desgasta y modela la superficie terrestre por agentes naturales." },
+    { term: "Erosión eólica", emoji: "💨", def: "Modelado del relieve causado por el viento. Forma dunas y rocas pulidas." },
+    { term: "Erosión fluvial", emoji: "🏞️", def: "Modelado del relieve causado por los ríos. Forma cañones, valles y deltas." },
+    { term: "Erosión glaciar", emoji: "🧊", def: "Modelado del relieve causado por el hielo. Forma valles en U y morrenas." },
+    { term: "Erosión marina", emoji: "🌊", def: "Modelado del relieve costero causado por las olas. Forma acantilados y playas." },
+    { term: "Erosión pluvial", emoji: "🌧️", def: "Desgaste del suelo causado por la lluvia." },
+    { term: "Esperanza de vida", emoji: "📈", def: "Promedio de años que se espera viva una persona en una población." },
+    { term: "Escala", emoji: "📏", def: "Relación entre la distancia en el mapa y la distancia real. Puede ser numérica (1:50 000) o gráfica." },
+    { term: "Fecundidad", emoji: "👨‍👩‍👧", def: "Número promedio de hijos por mujer en una población." },
+    { term: "Fenómenos astronómicos", emoji: "🌌", def: "Eclipses, lluvia de meteoritos, tormentas solares." },
+    { term: "Fenómenos geológicos", emoji: "🌋", def: "Erupciones volcánicas, sismos, deslizamientos de laderas, tsunamis." },
+    { term: "Fenómenos hidrometeorológicos", emoji: "🌪️", def: "Huracanes, depresiones tropicales, heladas, granizadas, sequías, inundaciones, tornados." },
+    { term: "Fenómenos químico-tecnológicos", emoji: "💥", def: "Explosiones, fugas tóxicas, derrames y otros eventos antropogénicos peligrosos." },
+    { term: "Fenómenos sanitario-ecológicos", emoji: "🦠", def: "Epidemias, plagas y otros riesgos biológicos." },
+    { term: "GPS", emoji: "🛰️", def: "Sistema de Posicionamiento Global. Indica coordenadas exactas en tiempo real." },
+    { term: "Imagen satelital", emoji: "📡", def: "Vista aérea capturada por satélite. No es interactiva." },
+    { term: "Latitud", emoji: "🌐", def: "Distancia angular al Ecuador (0°), expresada en grados Norte o Sur." },
+    { term: "Longitud", emoji: "🧭", def: "Distancia angular al meridiano de Greenwich (0°), Este u Oeste." },
+    { term: "Mar territorial", emoji: "🏖️", def: "Primeras 12 millas náuticas (~22 km) desde la costa. México tiene soberanía total." },
+    { term: "Migración", emoji: "✈️", def: "Movimiento de personas entre regiones: inmigración (entradas) y emigración (salidas)." },
+    { term: "Morbilidad", emoji: "🤒", def: "Indicador epidemiológico (no demográfico) que mide la incidencia de enfermedades en una población." },
+    { term: "Mortalidad", emoji: "⚰️", def: "Defunciones por cada 1 000 habitantes en un periodo." },
+    { term: "Natalidad", emoji: "👶", def: "Nacimientos por cada 1 000 habitantes en un periodo." },
+    { term: "Orientación", emoji: "🧭", def: "Elemento del mapa que indica el norte, mediante una flecha o rosa de los vientos." },
+    { term: "Paricutín", emoji: "🌋", def: "Volcán de Michoacán que nació en 1943 y sepultó al pueblo de San Juan Parangaricutiro. Ejemplo de fenómeno geológico." },
+    { term: "Plataforma continental", emoji: "⛏️", def: "Zona marítima de hasta 200 millas o más; permite explotar recursos del subsuelo marino." },
+    { term: "Recursos inagotables", emoji: "♾️", def: "Recursos que no se acaban con el uso humano: sol, viento, mareas, geotermia." },
+    { term: "Recursos no renovables", emoji: "🛢️", def: "Recursos que tardan millones de años en formarse y se agotan: petróleo, gas, carbón, minerales." },
+    { term: "Recursos renovables", emoji: "♻️", def: "Recursos que se regeneran a corto plazo si se manejan con cuidado: agua, bosques, peces, suelos." },
+    { term: "SIG", emoji: "💻", def: "Sistema de Información Geográfica. Permite consultas interactivas, análisis espacial y mapas dinámicos." },
+    { term: "Sector primario", emoji: "🚜", def: "Actividades que extraen recursos naturales: agrícola, ganadero, pesquero, forestal, minero." },
+    { term: "Sector secundario", emoji: "🏭", def: "Industria y manufactura: transforma materias primas en productos." },
+    { term: "Sector terciario", emoji: "🛒", def: "Comercio y servicios (transporte, turismo, salud, educación)." },
+    { term: "Simbología", emoji: "🔣", def: "Leyenda del mapa con el significado de cada símbolo usado." },
+    { term: "Tectónica", emoji: "🪨", def: "Proceso interno que genera el movimiento de placas y produce sismos y montañas. NO es erosión." },
+    { term: "Vulcanismo", emoji: "🌋", def: "Proceso interno que origina volcanes y emisiones de magma. NO es erosión." },
+    { term: "Zona Económica Exclusiva (ZEE)", emoji: "🐟", def: "200 millas náuticas (≈370 km) donde un país explota libremente recursos pesqueros, mineros y energéticos." },
+    { term: "Zona contigua", emoji: "🛂", def: "Hasta 24 millas náuticas. Permite control aduanal, fiscal y migratorio." }
+  ],
+  qui: [
+    { term: "Ácido (Brønsted-Lowry)", emoji: "🍋", def: "Sustancia que dona un protón H⁺ en una reacción ácido-base." },
+    { term: "Ácido carboxílico", emoji: "🍋", def: "Grupo funcional R–COOH. Sufijo: ácido -oico (ej.: ácido acético)." },
+    { term: "Aldehído", emoji: "🍳", def: "Grupo funcional R–CHO. Sufijo: -al. Ej.: propanal, formaldehído." },
+    { term: "Alcohol", emoji: "🍷", def: "Grupo funcional R–OH. Sufijo: -ol. Ej.: etanol." },
+    { term: "Amida", emoji: "🧬", def: "Grupo funcional R–CONH₂. Sufijo: -amida." },
+    { term: "Amina", emoji: "🐟", def: "Grupo funcional R–NH₂. Sufijo: -amina." },
+    { term: "Agente oxidante", emoji: "🔥", def: "En una redox, la especie que se reduce — recibe electrones de otra." },
+    { term: "Agente reductor", emoji: "💧", def: "En una redox, la especie que se oxida — cede electrones a otra." },
+    { term: "Base (Brønsted-Lowry)", emoji: "🧼", def: "Sustancia que acepta un protón H⁺ en una reacción ácido-base." },
+    { term: "Cetona", emoji: "🍯", def: "Grupo funcional R–CO–R'. Sufijo: -ona. Ej.: acetona." },
+    { term: "Compuesto", emoji: "🔵", def: "Sustancia pura formada por dos o más elementos unidos químicamente en proporción constante (H₂O, CO₂)." },
+    { term: "Condensación", emoji: "💧", def: "Cambio de estado de gas a líquido. Libera calor." },
+    { term: "Constante R (gases)", emoji: "📏", def: "Constante universal de los gases ideales. R = 0.0821 L·atm/(mol·K)." },
+    { term: "Deposición", emoji: "❄️", def: "Cambio de estado de gas a sólido sin pasar por líquido. Libera calor." },
+    { term: "Disolución", emoji: "🥤", def: "Mezcla homogénea de soluto + solvente. La fase soluto está en menor proporción." },
+    { term: "Electrón", emoji: "🔵", def: "Partícula subatómica con carga −1 que orbita el núcleo. Masa muy pequeña (~1/1836 uma)." },
+    { term: "Elemento", emoji: "🟢", def: "Sustancia pura formada por una sola clase de átomo (O₂, Fe, Au)." },
+    { term: "Enlace covalente", emoji: "🤝", def: "Enlace entre no metal y no metal donde se comparten electrones. Puede ser polar o no polar." },
+    { term: "Enlace iónico", emoji: "⚡", def: "Enlace entre metal y no metal con transferencia de electrones; se forman iones (+ y −)." },
+    { term: "Enlace metálico", emoji: "🪙", def: "Enlace entre metales: 'mar de electrones' libres entre cationes." },
+    { term: "Estado basal", emoji: "🔋", def: "Nivel de energía más bajo en el que puede estar un electrón." },
+    { term: "Éster", emoji: "🌸", def: "Grupo funcional R–COO–R'. Sufijo: -oato de -ilo. Ej.: acetato de etilo." },
+    { term: "Éter", emoji: "💨", def: "Grupo funcional R–O–R'. Ej.: dimetil éter." },
+    { term: "Fotón", emoji: "💡", def: "Cuanto de energía electromagnética; los electrones lo absorben para subir de nivel y lo emiten al bajar." },
+    { term: "Fusión", emoji: "🧊", def: "Cambio de estado de sólido a líquido. Absorbe calor." },
+    { term: "Gas ideal", emoji: "💨", def: "Modelo de gas que cumple PV = nRT. Buena aproximación a baja presión y alta temperatura." },
+    { term: "Gases nobles", emoji: "🛡️", def: "Elementos del grupo 18 (He, Ne, Ar, Kr, Xe, Rn). No reaccionan porque cumplen con el octeto." },
+    { term: "Mezcla", emoji: "🟡", def: "Combinación física de dos o más sustancias en proporción variable. Se separan por métodos físicos." },
+    { term: "Metales de transición", emoji: "🔧", def: "Elementos del bloque d (grupos 3-12). Tienen el subnivel d incompleto." },
+    { term: "Modelo atómico de Bohr", emoji: "🌀", def: "Modelo en el que los electrones giran en niveles de energía cuantizados alrededor del núcleo." },
+    { term: "Neutralización", emoji: "⚖️", def: "Reacción entre un ácido y una base que produce sal + agua." },
+    { term: "Neutrón", emoji: "⚪", def: "Partícula subatómica neutra (carga 0) que se encuentra en el núcleo. Masa ~1 uma." },
+    { term: "Número atómico (Z)", emoji: "🔢", def: "Número de protones que tiene un elemento en su núcleo." },
+    { term: "Número de masa (A)", emoji: "⚖️", def: "Suma de protones + neutrones del núcleo de un átomo." },
+    { term: "Octeto (regla del)", emoji: "📜", def: "Los átomos tienden a tener 8 electrones de valencia para alcanzar la estabilidad de un gas noble." },
+    { term: "Oxidación", emoji: "📈", def: "Pérdida de electrones; el número de oxidación aumenta." },
+    { term: "Par ácido-base conjugado", emoji: "🤝", def: "Pareja formada por un ácido y la base que resulta cuando éste pierde su H⁺ (o viceversa)." },
+    { term: "pH", emoji: "📊", def: "Escala de 0 a 14. pH = −log[H⁺]. <7 ácido, =7 neutro, >7 básico." },
+    { term: "Plasma", emoji: "⚡", def: "Cuarto estado de la materia: gas ionizado de muy alta energía. Ej.: Sol, rayos." },
+    { term: "Protón", emoji: "🟢", def: "Partícula subatómica con carga +1 ubicada en el núcleo. Masa ~1 uma." },
+    { term: "Reducción", emoji: "📉", def: "Ganancia de electrones; el número de oxidación disminuye." },
+    { term: "Solidificación", emoji: "🧊", def: "Cambio de estado de líquido a sólido. Libera calor." },
+    { term: "Soluto", emoji: "🧂", def: "Sustancia que se disuelve en una disolución (en menor cantidad)." },
+    { term: "Solvente / disolvente", emoji: "💧", def: "Medio que disuelve al soluto (en mayor cantidad). El más común es el agua." },
+    { term: "Sublimación", emoji: "🌫️", def: "Cambio directo de sólido a gas sin pasar por líquido. Absorbe calor." },
+    { term: "Subnivel d", emoji: "🔧", def: "Subnivel atómico que admite hasta 10 electrones. Característico de los metales de transición." },
+    { term: "Vaporización (ebullición)", emoji: "♨️", def: "Cambio de estado de líquido a gas. Absorbe calor." }
+  ],
+  fis: [
+    { term: "Aceleración", emoji: "📈", def: "Cambio de velocidad por unidad de tiempo. a = (v_f − v_i)/t. Unidades: m/s²." },
+    { term: "Carga eléctrica", emoji: "⚡", def: "Propiedad de la materia (positiva o negativa) responsable de las fuerzas eléctricas. Se mide en coulombs (C)." },
+    { term: "Calor", emoji: "♨️", def: "Energía en tránsito que fluye de un cuerpo de mayor temperatura a uno de menor temperatura." },
+    { term: "Conducción", emoji: "🥄", def: "Transferencia de calor por contacto directo entre partículas. Es la única forma en sólidos." },
+    { term: "Constante elástica (k)", emoji: "🪀", def: "Rigidez de un resorte en N/m. Aparece en la ley de Hooke F = k·x." },
+    { term: "Convección", emoji: "♻️", def: "Transferencia de calor por movimiento de masa en líquidos y gases (caliente sube, frío baja)." },
+    { term: "Corriente eléctrica (I)", emoji: "🔌", def: "Flujo de carga por unidad de tiempo. Se mide en amperes (A)." },
+    { term: "Densidad (ρ)", emoji: "⚖️", def: "Masa por unidad de volumen. Agua: 1 000 kg/m³." },
+    { term: "Empuje (Arquímedes)", emoji: "🌊", def: "Fuerza vertical hacia arriba sobre un cuerpo sumergido. E = ρ·V·g." },
+    { term: "Entropía", emoji: "🔀", def: "Medida del desorden de un sistema. La segunda ley de la termodinámica dice que aumenta en el universo." },
+    { term: "Fuerza", emoji: "💪", def: "Acción que cambia el movimiento de un cuerpo. Se mide en newtons (N). F = m·a." },
+    { term: "Gasto / flujo volumétrico (Q)", emoji: "🚿", def: "Volumen de fluido que pasa por un punto en cierto tiempo. Q = V/t." },
+    { term: "Gravedad (g)", emoji: "🌍", def: "Aceleración con la que la Tierra atrae a los objetos. g ≈ 9.81 m/s²." },
+    { term: "Inercia", emoji: "🛑", def: "Tendencia de los cuerpos a mantener su estado de reposo o movimiento (1ª ley de Newton)." },
+    { term: "Índice de refracción (n)", emoji: "🌈", def: "Cociente entre la velocidad de la luz en el vacío y en un medio. Aire ≈ 1, agua = 1.33, vidrio ≈ 1.5." },
+    { term: "Kelvin (K)", emoji: "🌡️", def: "Unidad absoluta de temperatura. K = °C + 273. 0 K = cero absoluto." },
+    { term: "Ley cero de la termodinámica", emoji: "0️⃣", def: "Si dos cuerpos están en equilibrio térmico con un tercero, también lo están entre sí." },
+    { term: "Ley de Boyle", emoji: "💨", def: "A temperatura constante, P y V son inversamente proporcionales: P₁V₁ = P₂V₂." },
+    { term: "Ley de Charles", emoji: "🎈", def: "A presión constante, V y T son directamente proporcionales: V₁/T₁ = V₂/T₂ (T en Kelvin)." },
+    { term: "Ley de Coulomb", emoji: "⚡", def: "Fuerza entre dos cargas eléctricas: F = k·q₁·q₂/r². Iguales se repelen, opuestas se atraen." },
+    { term: "Ley de Gay-Lussac", emoji: "🌡️", def: "A volumen constante, la presión es directamente proporcional a la temperatura: P/T = cte." },
+    { term: "Ley de Hooke", emoji: "🪀", def: "La fuerza para deformar un resorte es proporcional a la deformación: F = k·x." },
+    { term: "Ley de Snell", emoji: "🌈", def: "Relación de refracción al pasar la luz entre dos medios: n₁·sen θ₁ = n₂·sen θ₂." },
+    { term: "Ley de las áreas (Kepler 2)", emoji: "📐", def: "La línea Sol–planeta barre áreas iguales en tiempos iguales." },
+    { term: "Ley de las órbitas (Kepler 1)", emoji: "🥚", def: "Los planetas describen órbitas elípticas con el Sol en uno de los focos." },
+    { term: "Ley de los periodos (Kepler 3)", emoji: "⏱️", def: "T² ∝ r³: el cuadrado del periodo orbital es proporcional al cubo del radio medio." },
+    { term: "Masa", emoji: "⚖️", def: "Cantidad de materia de un cuerpo. Se mide en kg y es invariable." },
+    { term: "Newton (N)", emoji: "🅽", def: "Unidad de fuerza. 1 N = 1 kg·m/s²." },
+    { term: "Peso", emoji: "🌍", def: "Fuerza con que la gravedad atrae a un cuerpo. P = m·g. Se mide en N." },
+    { term: "Potencia eléctrica", emoji: "💡", def: "Energía eléctrica disipada por unidad de tiempo. P = V·I = I²·R = V²/R. Se mide en watts (W)." },
+    { term: "Primera ley de la termodinámica", emoji: "1️⃣", def: "Conservación de la energía: Q = W + ΔU. El calor entrante = trabajo + cambio de energía interna." },
+    { term: "Radiación", emoji: "☀️", def: "Transferencia de calor por ondas electromagnéticas. No requiere un medio material." },
+    { term: "Refracción", emoji: "🌈", def: "Cambio de dirección de la luz al pasar de un medio a otro con distinto índice n." },
+    { term: "Resistencia (R)", emoji: "🔋", def: "Oposición al paso de la corriente eléctrica. Se mide en ohms (Ω)." },
+    { term: "Segunda ley de la termodinámica", emoji: "2️⃣", def: "El calor fluye espontáneamente de caliente a frío; la entropía del universo siempre aumenta." },
+    { term: "Segunda ley de Newton", emoji: "💥", def: "La fuerza neta es el producto de la masa por la aceleración: F = m·a." },
+    { term: "Sistema abierto", emoji: "🚪", def: "Sistema termodinámico que intercambia materia y energía con el entorno." },
+    { term: "Sistema aislado", emoji: "🛡️", def: "Sistema que no intercambia ni materia ni energía con el entorno." },
+    { term: "Sistema cerrado", emoji: "🔒", def: "Sistema que intercambia energía pero no materia." },
+    { term: "Temperatura", emoji: "🌡️", def: "Indica qué tan caliente o fría está una sustancia. Se mide en °C, K o °F." },
+    { term: "Tercera ley de la termodinámica", emoji: "3️⃣", def: "Es imposible alcanzar el cero absoluto (0 K) en un número finito de pasos." },
+    { term: "Tercera ley de Newton", emoji: "🔄", def: "Acción y reacción: a toda fuerza le corresponde otra de igual magnitud y sentido opuesto." },
+    { term: "Velocidad", emoji: "🚀", def: "Distancia recorrida por unidad de tiempo. v = d/t. Unidades: m/s." },
+    { term: "Voltaje (V)", emoji: "⚡", def: "Diferencia de potencial eléctrico entre dos puntos. Se mide en volts (V)." },
+    { term: "Watt (W)", emoji: "💡", def: "Unidad de potencia. 1 W = 1 J/s." }
+  ]
+};
+
+// Persist answers across navigation
+const answers = {}; // {questionId: {selected, correct}}
+let currentSubject = null;
+
+function letter(i) { return String.fromCharCode(65 + i); }
+
+function buildQuestion(q) {
+  const card = document.createElement('article');
+  card.className = 'question' + (q.area !== "bio" ? ' ' + q.area + '-q' : '');
+  card.dataset.id = q.id;
+
+  let html = `<span class="num">Pregunta ${q.id}</span>`;
+  html += `<p class="stem">${q.stem}</p>`;
+
+  if (q.extraHTML) {
+    html += q.extraHTML;
+  }
+
+  if (q.table) {
+    html += `<table class="data-table"><thead><tr>`;
+    q.table.headers.forEach(h => html += `<th>${h}</th>`);
+    html += `</tr></thead><tbody>`;
+    q.table.rows.forEach(r => {
+      html += `<tr><td class="col-key">${r[0]}</td><td>${r[1]}</td></tr>`;
+    });
+    html += `</tbody></table>`;
+  }
+
+  if (q.list) {
+    html += `<ol class="num-list">`;
+    q.list.forEach(item => html += `<li>${item}</li>`);
+    html += `</ol>`;
+  }
+
+  html += `<ul class="options">`;
+  q.options.forEach((opt, i) => {
+    html += `<li class="option" data-idx="${i}">
+      <span class="letter">${letter(i)}</span>
+      <span class="text">${opt}</span>
+    </li>`;
+  });
+  html += `</ul>`;
+
+  html += `<div class="actions">
+    <button class="btn btn-primary check-btn" disabled>Comprobar</button>
+    <button class="btn btn-secondary hint-btn">Ver guía</button>
+  </div>`;
+
+  html += `<div class="feedback"></div>`;
+  html += `<div class="scaffold">
+    <div class="scaffold-header">▶ Andamiaje · Guía paso a paso</div>
+    <div class="scaffold-body">${q.scaffold}</div>
+  </div>`;
+
+  card.innerHTML = html;
+
+  // Wire up interactions
+  const opts = card.querySelectorAll('.option');
+  const checkBtn = card.querySelector('.check-btn');
+  const hintBtn = card.querySelector('.hint-btn');
+  const feedback = card.querySelector('.feedback');
+  const scaffold = card.querySelector('.scaffold');
+  let selected = -1;
+  let answered = false;
+
+  opts.forEach(opt => {
+    opt.addEventListener('click', () => {
+      if (answered) return;
+      opts.forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+      selected = parseInt(opt.dataset.idx, 10);
+      checkBtn.disabled = false;
+    });
+  });
+
+  function applyResult(selIdx) {
+    answered = true;
+    opts.forEach((o, i) => {
+      o.classList.remove('selected');
+      if (i === q.answer) o.classList.add('correct');
+      else if (i === selIdx) o.classList.add('wrong');
+    });
+    if (selIdx === q.answer) {
+      feedback.className = 'feedback show ok';
+      feedback.innerHTML = `✅ <strong>¡Correcto!</strong> La respuesta es <strong>${letter(q.answer)})</strong>.`;
+    } else {
+      feedback.className = 'feedback show no';
+      feedback.innerHTML = `❌ <strong>Incorrecto.</strong> La respuesta correcta es <strong>${letter(q.answer)})</strong>. Revisa la guía para entender el porqué.`;
+      scaffold.classList.add('show');
+    }
+    checkBtn.disabled = true;
+    checkBtn.textContent = 'Contestada';
+    card.dataset.correct = (selIdx === q.answer) ? '1' : '0';
+  }
+
+  checkBtn.addEventListener('click', () => {
+    if (selected < 0 || answered) return;
+    answers[q.id] = { selected, correct: selected === q.answer };
+    applyResult(selected);
+    updateProgress();
+    updateHomeProgress();
+  });
+
+  hintBtn.addEventListener('click', () => {
+    scaffold.classList.toggle('show');
+    hintBtn.textContent = scaffold.classList.contains('show') ? 'Ocultar guía' : 'Ver guía';
+  });
+
+  exam.appendChild(card);
+
+  // Restore previous answer if any
+  if (answers[q.id]) {
+    selected = answers[q.id].selected;
+    applyResult(selected);
+  }
+}
+
+function setTopMode(subject) {
+  topHeader.classList.remove(...SUBJECT_MODES);
+  if (subject) topHeader.classList.add(subject + '-mode');
+}
+
+function renderSubject(subject) {
+  currentSubject = subject;
+  exam.innerHTML = '';
+  subjectHeader.innerHTML = '';
+
+  const info = SUBJECT_INFO[subject];
+  const sec = document.createElement('div');
+  sec.className = 'section-header ' + subject;
+  sec.innerHTML = `
+    <div class="meta">${info.range}</div>
+    <h2>${info.name}</h2>
+    <p>${info.desc}</p>`;
+  subjectHeader.appendChild(sec);
+
+  QUESTIONS.filter(q => q.area === subject).forEach(buildQuestion);
+
+  // Update top header style
+  setTopMode(subject);
+  topTitle.textContent = info.name;
+  topSubtitle.textContent = info.range + ' · Versión de práctica';
+  progressArea.style.display = 'block';
+
+  // Switch views
+  homeView.classList.remove('active');
+  theoryView.classList.remove('active');
+  glossaryView.classList.remove('active');
+  subjectView.classList.add('active');
+  document.body.classList.add('in-subject');
+
+  updateProgress();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function renderTheory(subject) {
+  currentSubject = subject;
+  const info = SUBJECT_INFO[subject];
+
+  // Cabecera de la sección de teoría
+  theoryHeader.innerHTML = `
+    <div class="section-header ${subject}">
+      <div class="meta">📖 Resumen ejecutivo</div>
+      <h2>${info.icon} ${info.name} · Teoría</h2>
+      <p>Repasa estos temas antes de contestar el cuestionario. Si vienes de una pregunta, busca el apartado relacionado.</p>
+    </div>
+  `;
+
+  // Contenido
+  theoryContent.className = 'theory-content ' + subject;
+  theoryContent.innerHTML = THEORY[subject] || '<p>Próximamente.</p>';
+
+  // CTA al final: glosario, cuestionario o inicio
+  theoryCTA.innerHTML = `
+    <button class="home-btn" data-action="home">🏠 Inicio</button>
+    <button class="alt-btn ${subject}" data-action="glossary" data-subject="${subject}">📚 Ver glosario</button>
+    <button class="start-quiz-btn ${subject}" data-action="quiz" data-subject="${subject}">
+      Ir al cuestionario →
+    </button>
+  `;
+
+  // Top header
+  setTopMode(subject);
+  topTitle.textContent = info.name + ' · Teoría';
+  topSubtitle.textContent = '📖 Resumen ejecutivo';
+  progressArea.style.display = 'none';
+
+  // Switch views
+  homeView.classList.remove('active');
+  subjectView.classList.remove('active');
+  glossaryView.classList.remove('active');
+  theoryView.classList.add('active');
+  document.body.classList.add('in-subject');
+
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function renderGlossary(subject) {
+  currentSubject = subject;
+  const info = SUBJECT_INFO[subject];
+
+  // Cabecera
+  glossaryHeader.innerHTML = `
+    <div class="section-header ${subject}">
+      <div class="meta">📚 Glosario</div>
+      <h2>${info.icon} ${info.name} · Glosario</h2>
+      <p>Términos clave del temario, ordenados alfabéticamente. Usa el buscador para encontrar uno rápido.</p>
+    </div>
+  `;
+
+  // Lista
+  const items = [...(GLOSSARY[subject] || [])].sort((a, b) =>
+    a.term.localeCompare(b.term, 'es', { sensitivity: 'base' })
+  );
+  glossaryList.innerHTML = items.length
+    ? items.map(it => `
+        <div class="glossary-item ${subject}" data-term="${(it.term + ' ' + it.def).toLowerCase()}">
+          <p class="term">${it.emoji || ''} ${it.term}</p>
+          <p class="def">${it.def}</p>
+        </div>
+      `).join('')
+    : '<div class="glossary-empty">Glosario en construcción para esta materia.</div>';
+
+  // Reset del buscador
+  glossarySearch.value = '';
+
+  // CTA: teoría, cuestionario o inicio
+  glossaryCTA.innerHTML = `
+    <button class="home-btn" data-action="home">🏠 Inicio</button>
+    <button class="alt-btn ${subject}" data-action="theory" data-subject="${subject}">📖 Ver teoría</button>
+    <button class="start-quiz-btn ${subject}" data-action="quiz" data-subject="${subject}">
+      Ir al cuestionario →
+    </button>
+  `;
+
+  // Top header
+  setTopMode(subject);
+  topTitle.textContent = info.name + ' · Glosario';
+  topSubtitle.textContent = `📚 ${items.length} términos`;
+  progressArea.style.display = 'none';
+
+  // Switch views
+  homeView.classList.remove('active');
+  subjectView.classList.remove('active');
+  theoryView.classList.remove('active');
+  glossaryView.classList.add('active');
+  document.body.classList.add('in-subject');
+
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function showHome() {
+  currentSubject = null;
+  homeView.classList.add('active');
+  subjectView.classList.remove('active');
+  theoryView.classList.remove('active');
+  glossaryView.classList.remove('active');
+  document.body.classList.remove('in-subject');
+  setTopMode(null);
+  topTitle.textContent = 'Ciencias Experimentales';
+  topSubtitle.textContent = 'Versión de práctica · Guía para la certificación 2025';
+  progressArea.style.display = 'none';
+  updateHomeProgress();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function updateProgress() {
+  if (!currentSubject) return;
+  const cards = document.querySelectorAll('.question');
+  let count = 0, correct = 0;
+  cards.forEach(c => {
+    if (c.dataset.correct !== undefined) {
+      count++;
+      if (c.dataset.correct === '1') correct++;
+    }
+  });
+  const total = cards.length;
+  const pct = total ? (count / total) * 100 : 0;
+  progressBar.style.width = pct + '%';
+  progressText.textContent = `${count} de ${total} contestadas`;
+  scoreText.textContent = `${correct} correctas`;
+}
+
+function updateHomeProgress() {
+  ['bio', 'geo', 'qui', 'fis'].forEach(sub => {
+    const subQs = QUESTIONS.filter(q => q.area === sub);
+    let count = 0, correct = 0;
+    subQs.forEach(q => {
+      if (answers[q.id]) {
+        count++;
+        if (answers[q.id].correct) correct++;
+      }
+    });
+    const total = subQs.length;
+    const pct = total ? (count / total) * 100 : 0;
+    document.getElementById(sub + 'MiniBar').style.width = pct + '%';
+    const txt = document.getElementById(sub + 'MiniText');
+    if (count === 0) {
+      txt.textContent = 'Sin comenzar';
+    } else if (count === total) {
+      txt.textContent = `${correct}/${total} aciertos ✅`;
+    } else {
+      txt.textContent = `${count}/${total} contestadas`;
+    }
+  });
+}
+
+// Acciones disparadas por data-action en cualquier botón
+function handleAction(btn) {
+  const subject = btn.dataset.subject;
+  const action = btn.dataset.action;
+  if (action === 'theory') renderTheory(subject);
+  else if (action === 'glossary') renderGlossary(subject);
+  else if (action === 'quiz') renderSubject(subject);
+  else if (action === 'home') showHome();
+}
+
+// Tarjetas del panel inicial: Teoría / Glosario / Cuestionario
+document.querySelectorAll('.subject-card .card-btn').forEach(btn => {
+  btn.addEventListener('click', () => handleAction(btn));
+});
+
+// CTA de teoría y de glosario
+[theoryCTA, glossaryCTA].forEach(cta => {
+  cta.addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (btn) handleAction(btn);
+  });
+});
+
+// Buscador del glosario: filtra por término o definición
+glossarySearch.addEventListener('input', () => {
+  const q = glossarySearch.value.trim().toLowerCase();
+  const items = glossaryList.querySelectorAll('.glossary-item');
+  let visible = 0;
+  items.forEach(it => {
+    const match = !q || it.dataset.term.includes(q);
+    it.classList.toggle('hidden', !match);
+    if (match) visible++;
+  });
+  // Mostrar mensaje si no hay coincidencias
+  let empty = glossaryList.querySelector('.glossary-empty');
+  if (visible === 0 && q) {
+    if (!empty) {
+      empty = document.createElement('div');
+      empty.className = 'glossary-empty';
+      glossaryList.appendChild(empty);
+    }
+    empty.textContent = `Sin coincidencias para "${glossarySearch.value}".`;
+  } else if (empty && empty.textContent.startsWith('Sin coincidencias')) {
+    empty.remove();
+  }
+});
+
+backBtn.addEventListener('click', showHome);
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (!currentSubject) return;
+  const info = SUBJECT_INFO[currentSubject];
+  if (!confirm(`¿Reiniciar las preguntas de ${info.name}? Se perderán tus respuestas de esta materia.`)) return;
+  QUESTIONS.filter(q => q.area === currentSubject).forEach(q => delete answers[q.id]);
+  renderSubject(currentSubject);
+  updateHomeProgress();
+});
+
+// Initial render
+updateHomeProgress();
+</script>
+
+</body>
+</html>
